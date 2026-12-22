@@ -198,13 +198,22 @@ class VLLMEndpointAdapter(BasePatramAdapter):
         prompts = build_isolated_prompt(task, combined_text, question, requested_fields)
 
         user_content: List[Dict[str, Any]] = []
+        valid_images = 0
         for img_path in image_paths[:4]:
-            if img_path.exists():
+            if img_path.exists() and img_path.is_file() and img_path.stat().st_size > 0:
                 b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
                 mime = "image/png" if img_path.suffix.lower() == ".png" else "image/jpeg"
                 user_content.append(
                     {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}
                 )
+                valid_images += 1
+        if image_paths and valid_images == 0:
+            raise ModelAdapterError(
+                "No valid non-empty document image found for Patram 1.5 multimodal inference.",
+                error_code="INVALID_IMAGE_INPUT",
+                retryable=False,
+                request_id=req_id,
+            )
         user_content.append({"type": "text", "text": prompts["user"]})
 
         headers = {"Content-Type": "application/json", "X-Request-ID": req_id}

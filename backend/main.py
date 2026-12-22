@@ -85,6 +85,29 @@ def create_app() -> FastAPI:
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
+    @app.get("/api/v1/system/readiness", tags=["system"])
+    def system_readiness():
+        client = PatramClient(settings)
+        endpoint_check = None
+        if client.adapter.execution_mode.value == "real_patram_vllm":
+            from backend.model.patram_client import VLLMEndpointAdapter
+
+            if isinstance(client.adapter, VLLMEndpointAdapter):
+                endpoint_check = client.adapter.check_endpoint_readiness()
+        return {
+            "service": settings.app_name,
+            "execution_mode": client.adapter.execution_mode.value,
+            "real_patram_inference": (not client.adapter.is_mock) and client.readiness.real_patram_inference,
+            "verdict": (
+                "READY"
+                if (endpoint_check and endpoint_check.get("ready")) or client.readiness.can_run_local_bf16
+                else ("BLOCKED" if not client.readiness.real_patram_inference else "ENDPOINT_NOT_READY")
+            ),
+            "endpoint_readiness": endpoint_check,
+            "blocker_reasons": client.readiness.blocker_reasons,
+            "timestamp": datetime.utcnow().isoformat() + "Z",
+        }
+
     @app.get("/api/v1/system/status", tags=["system"])
     def system_status():
         client = PatramClient(settings)
