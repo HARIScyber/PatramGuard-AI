@@ -91,7 +91,12 @@ class RawExtractedField(BaseModel):
 class VerificationOutcome(BaseModel):
     independent_value: Optional[str] = None
     independent_method: str = "pymupdf_text_layout"
+    verifier_model_id: str = "deterministic:pymupdf_regex_v1"
+    verifier_model_revision: str = "local"
+    ocr_engine: str = "pymupdf_native_text"
+    evidence_source: str = "document_text_layer"
     shared_model: bool = False
+    correlated_error_limitation: Optional[str] = None
     independent_agreement: float = 0.0
     crop_value: Optional[str] = None
     crop_agreement: Optional[float] = None

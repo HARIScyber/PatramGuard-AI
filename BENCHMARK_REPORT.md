@@ -1,7 +1,7 @@
 # PatramGuard AI — Benchmark Report
 
-**Run ID:** `eval_a8a7928242`  
-**Timestamp:** 2026-12-22T16:41:38.156920Z  
+**Run ID:** `eval_6e0ecf8121`  
+**Timestamp:** 2026-12-22T17:26:37.734169Z  
 **Dataset / Split:** `stress_bench` / `test` (80 samples)  
 **Model Mode:** `heuristic_test_only:pymupdf_regex_extractor` (`is_mock_model=True`)
 

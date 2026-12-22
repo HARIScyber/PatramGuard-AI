@@ -328,11 +328,16 @@ def run_benchmark(
     curve = compute_risk_coverage_curve(e5_records)
     failure = analyze_failures(e5_records)
 
-    # Category-level breakdown on E5
+    # Category-level and field-level breakdown on E5
     categories = sorted(set(r.get("category", "unknown") for r in e5_records))
     per_category = {
         cat: compute_metrics([r for r in e5_records if r.get("category") == cat])
         for cat in categories
+    }
+    field_names = sorted(set(r.get("field_name", "unknown") for r in e5_records))
+    per_field = {
+        fn: compute_metrics([r for r in e5_records if r.get("field_name") == fn])
+        for fn in field_names
     }
 
     run_id = f"eval_{uuid.uuid4().hex[:10]}"
@@ -380,6 +385,7 @@ def run_benchmark(
         },
         "experiments": experiments,
         "per_category_e5": per_category,
+        "per_field_e5": per_field,
         "risk_coverage_curve": curve,
         "failure_analysis": failure,
     }

@@ -1,4 +1,10 @@
-"""Verify real BharatGen Patram 1.5 - 7B inference on 5 test documents (never fakes success)."""
+"""Verify real BharatGen Patram 1.5 - 7B inference on demo documents.
+
+Prints one of three standardized verdicts:
+  - REAL_MODEL_VERIFIED
+  - BLOCKED
+  - FAILED
+"""
 
 from __future__ import annotations
 
@@ -21,7 +27,8 @@ def main() -> int:
     print(json.dumps(readiness.model_dump(), indent=2))
 
     if not readiness.real_patram_inference:
-        print("\nBLOCKED: Real Patram 1.5 - 7B inference is NOT available in this environment.")
+        print("\nSTATUS: BLOCKED")
+        print("Real Patram 1.5 - 7B inference is NOT available in this environment.")
         print("See docs/PATRAM_GPU_DEPLOYMENT.md for GPU/vLLM setup instructions.")
         return 2
 
@@ -50,8 +57,10 @@ def main() -> int:
             res = client.extract(img_paths, page_texts, task=task)
             res_json = {
                 "label": label,
+                "request_id": res.get("request_id"),
                 "execution_mode": res["execution_mode"],
                 "model_name": res["model_name"],
+                "model_revision": res.get("model_revision"),
                 "latency_ms": res["latency_ms"],
                 "raw_response": res["raw_response"],
                 "fields": [f.model_dump() for f in res["fields"]],
@@ -60,10 +69,12 @@ def main() -> int:
             summary.append({"label": label, "ok": True, "latency_ms": res["latency_ms"], "fields": len(res["fields"])})
         except ModelAdapterError as exc:
             summary.append({"label": label, "ok": False, "error_code": exc.error_code, "error": str(exc)})
+            (out_dir / "verification_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+            print("\nSTATUS: FAILED")
             return 1
 
     (out_dir / "verification_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print("Saved real Patram 1.5 inference outputs under results/real_patram_inference/")
+    print("\nSTATUS: REAL_MODEL_VERIFIED")
     return 0
 
 

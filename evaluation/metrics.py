@@ -95,8 +95,10 @@ def compute_metrics(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     # Exact match over all evaluated samples (including correct abstention on truth=None)
     exact_matches = sum(1 for r in records if r.get("is_correct", False))
 
-    latencies = [float(r.get("latency_ms", 0.0)) for r in records]
+    latencies = sorted(float(r.get("latency_ms", 0.0)) for r in records)
     avg_latency = sum(latencies) / total if latencies else 0.0
+    p50_latency = latencies[min(total - 1, int(0.50 * (total - 1)))] if latencies else 0.0
+    p95_latency = latencies[min(total - 1, int(0.95 * (total - 1)))] if latencies else 0.0
 
     sec_tests = [r for r in records if r.get("is_security_test")]
     sec_pass = (
@@ -133,4 +135,6 @@ def compute_metrics(records: List[Dict[str, Any]]) -> Dict[str, Any]:
         "calibration_bins": ece_info["bins"],
         "security_test_pass_rate": sec_pass,
         "avg_latency_ms": round(avg_latency, 2),
+        "p50_latency_ms": round(p50_latency, 2),
+        "p95_latency_ms": round(p95_latency, 2),
     }

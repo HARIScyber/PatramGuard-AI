@@ -57,10 +57,13 @@ class VerificationAgent:
                 field=field, page_texts=pages, primary_is_mock=primary_is_mock
             )
             ind_agree = similarity_ratio(field.value, ind_val) if (field.value and ind_val) else 0.0
-            if shared_model:
-                notes.append(
-                    "Limitation: primary and independent readers share the PyMuPDF text layer in test-only mock mode."
-                )
+            limitation = (
+                "Primary and independent readers share the PyMuPDF text layer in test-only heuristic mode; correlated errors are possible."
+                if shared_model
+                else None
+            )
+            if limitation:
+                notes.append(f"Limitation: {limitation}")
 
             # 4. Evidence grounding
             ev_grounded, ev_overlap, ev_notes = check_evidence_grounding(field, pages)
@@ -85,7 +88,12 @@ class VerificationAgent:
                 VerificationOutcome(
                     independent_value=ind_val,
                     independent_method=ind_method,
+                    verifier_model_id="deterministic:pymupdf_regex_v1",
+                    verifier_model_revision="local",
+                    ocr_engine="pymupdf_native_text",
+                    evidence_source="pdf_text_and_spatial_clip" if document_path.suffix.lower() == ".pdf" else "raster_image_no_ocr",
                     shared_model=shared_model,
+                    correlated_error_limitation=limitation,
                     independent_agreement=ind_agree,
                     crop_value=crop_res.get("crop_value"),
                     crop_agreement=crop_res.get("crop_agreement"),

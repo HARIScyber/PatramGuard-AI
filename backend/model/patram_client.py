@@ -1,17 +1,21 @@
 """Reusable adapter for BharatGen Patram 1.5 - 7B with strict execution-mode separation.
 
-Rules enforced:
-- Real execution modes (``real_patram_transformers``, ``real_patram_vllm``) NEVER silently
-  fall back to mock/heuristic inference on failure or missing GPU/auth.
-- Every response includes explicit ``execution_mode``, ``is_mock``, ``real_patram_inference``,
-  ``model_revision``, and ``latency_ms``.
+Phase 3 resilience features:
+- Separate connect and read/inference timeouts.
+- Exponential backoff with jitter for transient HTTP 429/500/502/503 and transport errors.
+- Immediate non-retry failure on 401/403 authentication errors and schema/config errors.
+- Request correlation IDs (``X-Request-ID``) and structured error codes.
+- Readiness probe (``check_endpoint_readiness``) separate from ``/health``.
+- Zero silent fallback from real execution modes to mock/heuristic inference.
 """
 
 from __future__ import annotations
 
 import base64
 import logging
+import random
 import time
+import uuid
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -26,14 +30,28 @@ from backend.schemas.models import ExecutionMode, ExtractionTask, ModelHardwareR
 
 logger = logging.getLogger(__name__)
 
+TRANSIENT_HTTP_STATUS = {429, 500, 502, 503, 504}
+AUTH_HTTP_STATUS = {401, 403}
+
 
 class ModelAdapterError(RuntimeError):
     """Raised when an explicitly requested real Patram 1.5 backend cannot execute."""
 
-    def __init__(self, message: str, error_code: str = "MODEL_UNAVAILABLE", details: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        error_code: str = "MODEL_UNAVAILABLE",
+        details: Optional[Dict[str, Any]] = None,
+        retryable: bool = False,
+        request_id: Optional[str] = None,
+        http_status: Optional[int] = None,
+    ) -> None:
         super().__init__(message)
         self.error_code = error_code
         self.details = details or {}
+        self.retryable = retryable
+        self.request_id = request_id or uuid.uuid4().hex[:12]
+        self.http_status = http_status
 
 
 class BasePatramAdapter(ABC):
@@ -88,6 +106,7 @@ class MockTestOnlyAdapter(BasePatramAdapter):
         requested_fields: Optional[List[str]] = None,
         quality_scores: Optional[Dict[int, float]] = None,
     ) -> Dict[str, Any]:
+        req_id = uuid.uuid4().hex[:12]
         t0 = time.perf_counter()
         result = extract_with_mock_heuristic(
             page_texts=page_texts,
@@ -96,6 +115,7 @@ class MockTestOnlyAdapter(BasePatramAdapter):
             requested_fields=requested_fields,
             quality_scores=quality_scores,
         )
+        result["request_id"] = req_id
         result["model_name"] = self.model_name
         result["execution_mode"] = self.execution_mode.value
         result["is_mock"] = True
@@ -105,12 +125,14 @@ class MockTestOnlyAdapter(BasePatramAdapter):
 
 
 class VLLMEndpointAdapter(BasePatramAdapter):
-    """Real Patram 1.5 - 7B inference via OpenAI-compatible vLLM server with controlled retries."""
+    """Real Patram 1.5 - 7B inference via OpenAI-compatible vLLM server with jittered retries."""
 
     MAX_RETRIES = 2
+    CONNECT_TIMEOUT_SECONDS = 10.0
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, sleep_fn=time.sleep) -> None:
         self._settings = settings
+        self._sleep = sleep_fn
 
     @property
     def model_name(self) -> str:
@@ -124,6 +146,33 @@ class VLLMEndpointAdapter(BasePatramAdapter):
     def is_mock(self) -> bool:
         return False
 
+    def _timeout(self) -> httpx.Timeout:
+        return httpx.Timeout(
+            connect=min(self.CONNECT_TIMEOUT_SECONDS, float(self._settings.patram_timeout_seconds)),
+            read=float(self._settings.patram_timeout_seconds),
+            write=15.0,
+            pool=5.0,
+        )
+
+    def check_endpoint_readiness(self) -> Dict[str, Any]:
+        """Probe remote vLLM ``/v1/models`` readiness without running inference."""
+        if not self._settings.patram_endpoint_url:
+            return {"ready": False, "reason": "PATRAM_ENDPOINT_URL not configured"}
+        url = self._settings.patram_endpoint_url.rstrip("/") + "/v1/models"
+        headers = {}
+        if self._settings.patram_api_key:
+            headers["Authorization"] = f"Bearer {self._settings.patram_api_key}"
+        try:
+            with httpx.Client(timeout=self._timeout()) as client:
+                r = client.get(url, headers=headers)
+                if r.status_code in AUTH_HTTP_STATUS:
+                    return {"ready": False, "reason": f"Auth rejected (HTTP {r.status_code})", "http_status": r.status_code}
+                r.raise_for_status()
+                models = [m.get("id") for m in r.json().get("data", [])]
+                return {"ready": True, "models": models, "target_model": self._settings.patram_model_id}
+        except Exception as exc:
+            return {"ready": False, "reason": f"Endpoint unreachable: {exc}"}
+
     def extract(
         self,
         image_paths: List[Path],
@@ -133,10 +182,13 @@ class VLLMEndpointAdapter(BasePatramAdapter):
         requested_fields: Optional[List[str]] = None,
         quality_scores: Optional[Dict[int, float]] = None,
     ) -> Dict[str, Any]:
+        req_id = uuid.uuid4().hex[:12]
         if not self._settings.patram_endpoint_url:
             raise ModelAdapterError(
                 "PATRAM_ENDPOINT_URL is not configured for real_patram_vllm mode.",
                 error_code="ENDPOINT_MISSING",
+                retryable=False,
+                request_id=req_id,
             )
 
         t0 = time.perf_counter()
@@ -155,7 +207,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                 )
         user_content.append({"type": "text", "text": prompts["user"]})
 
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "X-Request-ID": req_id}
         if self._settings.patram_api_key:
             headers["Authorization"] = f"Bearer {self._settings.patram_api_key}"
 
@@ -170,41 +222,82 @@ class VLLMEndpointAdapter(BasePatramAdapter):
             "temperature": 0.0,
         }
 
-        last_err: Optional[Exception] = None
         body: Optional[Dict[str, Any]] = None
         for attempt in range(self.MAX_RETRIES + 1):
             try:
-                with httpx.Client(timeout=self._settings.patram_timeout_seconds) as client:
+                with httpx.Client(timeout=self._timeout()) as client:
                     resp = client.post(url, json=payload, headers=headers)
-                    if resp.status_code in (401, 403):
+                    if resp.status_code in AUTH_HTTP_STATUS:
                         raise ModelAdapterError(
                             f"vLLM endpoint rejected credentials (HTTP {resp.status_code}).",
                             error_code="AUTH_FAILED",
+                            retryable=False,
+                            request_id=req_id,
+                            http_status=resp.status_code,
+                        )
+                    if resp.status_code in TRANSIENT_HTTP_STATUS:
+                        code = "RATE_LIMITED" if resp.status_code == 429 else "TRANSIENT_SERVICE_ERROR"
+                        if attempt < self.MAX_RETRIES:
+                            backoff = (0.4 * (2**attempt)) + random.uniform(0.0, 0.25)
+                            self._sleep(backoff)
+                            continue
+                        raise ModelAdapterError(
+                            f"vLLM transient failure HTTP {resp.status_code} after {self.MAX_RETRIES + 1} attempts (capacity/infrastructure issue, not silent fallback).",
+                            error_code=code,
+                            retryable=True,
+                            request_id=req_id,
+                            http_status=resp.status_code,
                         )
                     resp.raise_for_status()
                     body = resp.json()
                     break
             except ModelAdapterError:
                 raise
-            except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as exc:
-                last_err = exc
+            except httpx.TimeoutException as exc:
                 if attempt < self.MAX_RETRIES:
-                    time.sleep(0.5 * (2**attempt))
+                    backoff = (0.4 * (2**attempt)) + random.uniform(0.0, 0.25)
+                    self._sleep(backoff)
                     continue
                 raise ModelAdapterError(
-                    f"vLLM Patram endpoint call failed after {self.MAX_RETRIES + 1} attempts: {exc}",
+                    f"vLLM endpoint timed out after {self.MAX_RETRIES + 1} attempts: {exc}",
+                    error_code="INFERENCE_TIMEOUT",
+                    retryable=True,
+                    request_id=req_id,
+                ) from exc
+            except httpx.TransportError as exc:
+                if attempt < self.MAX_RETRIES:
+                    backoff = (0.4 * (2**attempt)) + random.uniform(0.0, 0.25)
+                    self._sleep(backoff)
+                    continue
+                raise ModelAdapterError(
+                    f"vLLM endpoint unreachable after {self.MAX_RETRIES + 1} attempts: {exc}",
                     error_code="ENDPOINT_UNREACHABLE",
+                    retryable=True,
+                    request_id=req_id,
+                ) from exc
+            except (httpx.HTTPStatusError, ValueError) as exc:
+                raise ModelAdapterError(
+                    f"Non-retryable vLLM error: {exc}",
+                    error_code="INVALID_MODEL_RESPONSE",
+                    retryable=False,
+                    request_id=req_id,
                 ) from exc
 
-        if not body or "choices" not in body or not body["choices"]:
+        try:
+            raw_text = body["choices"][0]["message"]["content"]  # type: ignore[index]
+            if not isinstance(raw_text, str):
+                raise ValueError("choices[0].message.content is not a string")
+        except Exception as exc:
             raise ModelAdapterError(
-                f"Unexpected vLLM response schema (last_err={last_err}).",
+                f"Unexpected vLLM response schema: {exc}",
                 error_code="INVALID_MODEL_RESPONSE",
-            )
+                retryable=False,
+                request_id=req_id,
+            ) from exc
 
-        raw_text = body["choices"][0]["message"]["content"]
         fields = parse_patram_json_response(raw_text)
         return {
+            "request_id": req_id,
             "model_name": self.model_name,
             "model_revision": self._settings.patram_model_revision,
             "execution_mode": self.execution_mode.value,
@@ -238,7 +331,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
     def is_mock(self) -> bool:
         return False
 
-    def _lazy_load(self) -> None:
+    def _lazy_load(self, req_id: str) -> None:
         if self._model is not None and self._processor is not None:
             return
         readiness = inspect_patram_readiness(self._settings)
@@ -247,6 +340,8 @@ class TransformersPatramAdapter(BasePatramAdapter):
                 "Local Patram 1.5 - 7B cannot load (no silent fallback): " + "; ".join(readiness.blocker_reasons),
                 error_code="HARDWARE_OR_AUTH_BLOCKED",
                 details={"blockers": readiness.blocker_reasons},
+                retryable=False,
+                request_id=req_id,
             )
         import torch  # type: ignore
         from transformers import AutoModelForCausalLM, AutoProcessor  # type: ignore
@@ -271,6 +366,8 @@ class TransformersPatramAdapter(BasePatramAdapter):
             raise ModelAdapterError(
                 f"Failed to load {self._settings.patram_model_id}@{self._settings.patram_model_revision}: {exc}",
                 error_code="MODEL_LOAD_FAILED",
+                retryable=False,
+                request_id=req_id,
             ) from exc
 
     def extract(
@@ -284,7 +381,8 @@ class TransformersPatramAdapter(BasePatramAdapter):
     ) -> Dict[str, Any]:
         from PIL import Image
 
-        self._lazy_load()
+        req_id = uuid.uuid4().hex[:12]
+        self._lazy_load(req_id)
         assert self._processor is not None and self._model is not None
         import torch  # type: ignore
 
@@ -308,6 +406,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
         )[0]
         fields = parse_patram_json_response(raw_text)
         return {
+            "request_id": req_id,
             "model_name": self.model_name,
             "model_revision": self._settings.patram_model_revision,
             "execution_mode": self.execution_mode.value,
