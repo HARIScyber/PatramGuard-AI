@@ -1,0 +1,63 @@
+{
+  "datasets": [
+    {
+      "name": "Patram-Bench",
+      "id": "patrambench/patrambench",
+      "url": "https://huggingface.co/datasets/patrambench/patrambench",
+      "status": "blocked_or_error",
+      "error": "HTTP Error 401: Unauthorized"
+    },
+    {
+      "name": "SROIE",
+      "id": "jsdnrs/ICDAR2019-SROIE",
+      "url": "https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE",
+      "status": "accessible",
+      "gated": false,
+      "private": false,
+      "license": [
+        "cc-by-4.0"
+      ],
+      "sha": "bffe40c26759f3376ec2b3ae9031dbba54cd587c"
+    },
+    {
+      "name": "DocVQA",
+      "id": "pixparse/docvqa-wds",
+      "url": "https://huggingface.co/datasets/pixparse/docvqa-wds",
+      "status": "accessible",
+      "gated": false,
+      "private": false,
+      "license": "mit",
+      "sha": "a09d124cfd875bb0f02c15b284f45a114fa32ca1"
+    },
+    {
+      "name": "IndicDLP",
+      "id": "ai4bharat/indicdlp",
+      "url": "https://huggingface.co/datasets/ai4bharat/indicdlp",
+      "status": "accessible",
+      "gated": "auto",
+      "private": false,
+      "license": "mit",
+      "sha": "7f23f6d8569dd6336534dd9700259b9843ecab5e"
+    },
+    {
+      "name": "CORD v2",
+      "id": "naver-clova-ix/cord-v2",
+      "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2",
+      "status": "accessible",
+      "gated": false,
+      "private": false,
+      "license": "cc-by-4.0",
+      "sha": "7f0115a4b758a71d6473b8d085751692da2fef98"
+    },
+    {
+      "name": "FUNSD",
+      "id": "nielsr/funsd",
+      "url": "https://guillaumejaume.github.io/FUNSD/",
+      "status": "accessible",
+      "gated": false,
+      "private": false,
+      "license": null,
+      "sha": "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5"
+    }
+  ]
+}

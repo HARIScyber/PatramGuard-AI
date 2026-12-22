@@ -1,0 +1,247 @@
+"""Document upload, retrieval, preview, security event, and deletion routes."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
+from sqlalchemy import desc
+from sqlalchemy.orm import Session
+
+from backend.agents.orchestrator import PatramGuardOrchestrator
+from backend.config import Settings, get_settings
+from backend.database.models import (
+    AuditLogRecord,
+    DocumentRecord,
+    ExtractedFieldRecord,
+    PageRecord,
+    SecurityEventRecord,
+    get_db,
+)
+from backend.database.repository import (
+    create_document,
+    save_pipeline_result,
+    serialize_document,
+    serialize_field,
+)
+from backend.processing.ingestion import (
+    ValidationResult,
+    generate_document_id,
+    sanitize_filename,
+    validate_upload,
+)
+from backend.schemas.models import ExtractionTask, PromptTestRequest
+from backend.security.access_control import resolve_safe_storage_path, verify_api_key
+from backend.security.privacy import safe_delete_paths
+from backend.security.prompt_protection import detect_prompt_injection
+
+router = APIRouter(prefix="/api/v1", tags=["documents"])
+
+
+@router.post("/documents/upload", dependencies=[Depends(verify_api_key)])
+async def upload_document(
+    file: UploadFile = File(...),
+    auto_process: bool = Query(default=False),
+    task: ExtractionTask = Query(default=ExtractionTask.GENERAL),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    raw_bytes = await file.read()
+    filename = sanitize_filename(file.filename or "upload.bin")
+    validation = validate_upload(filename, raw_bytes, settings)
+
+    if not validation.valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "message": "File failed security validation.",
+                "issues": validation.issues,
+            },
+        )
+
+    doc_id = generate_document_id()
+    save_path = settings.storage_path / "uploads" / f"{doc_id}_{filename}"
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    save_path.write_bytes(raw_bytes)
+
+    doc = create_document(
+        db=db,
+        document_id=doc_id,
+        filename=filename,
+        content_type=file.content_type or "application/octet-stream",
+        file_path=str(save_path),
+        sha256=validation.sha256,
+        size_bytes=validation.size_bytes,
+        metadata={"detected_type": validation.detected_type, "pdf_flags": validation.pdf_flags},
+    )
+
+    if auto_process:
+        orchestrator = PatramGuardOrchestrator(settings=settings)
+        out = orchestrator.run_pipeline(
+            document_id=doc.document_id,
+            file_path=save_path,
+            validation=validation,
+            task=task,
+        )
+        save_pipeline_result(db, doc, out, task=task.value)
+
+    return serialize_document(doc)
+
+
+@router.get("/documents", dependencies=[Depends(verify_api_key)])
+def list_documents(limit: int = Query(default=50, ge=1, le=200), db: Session = Depends(get_db)):
+    rows = db.query(DocumentRecord).order_by(desc(DocumentRecord.created_at)).limit(limit).all()
+    return {"documents": [serialize_document(r) for r in rows]}
+
+
+@router.get("/documents/{document_id}", dependencies=[Depends(verify_api_key)])
+def get_document(document_id: str, db: Session = Depends(get_db)):
+    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    pages = (
+        db.query(PageRecord)
+        .filter(PageRecord.document_id == document_id)
+        .order_by(PageRecord.page_number)
+        .all()
+    )
+    audits = (
+        db.query(AuditLogRecord)
+        .filter(AuditLogRecord.document_id == document_id)
+        .order_by(AuditLogRecord.id)
+        .all()
+    )
+    data = serialize_document(doc)
+    data["pages"] = [
+        {
+            "page_number": p.page_number,
+            "width": p.width,
+            "height": p.height,
+            "quality_score": p.quality_score,
+            "quality_grade": p.quality_grade,
+            "quality": json.loads(p.quality_json or "{}"),
+            "preprocessing": json.loads(p.preprocessing_json or "{}"),
+            "image_url": f"/api/v1/documents/{document_id}/pages/{p.page_number}",
+        }
+        for p in pages
+    ]
+    data["audit_trail"] = [
+        {
+            "agent": a.agent,
+            "stage": a.stage,
+            "status": a.status,
+            "duration_ms": a.duration_ms,
+            "details": a.details,
+            "created_at": a.created_at.isoformat() + "Z" if a.created_at else None,
+        }
+        for a in audits
+    ]
+    return data
+
+
+@router.get("/documents/{document_id}/pages/{page_number}", dependencies=[Depends(verify_api_key)])
+def get_page_image(document_id: str, page_number: int, db: Session = Depends(get_db)):
+    page = (
+        db.query(PageRecord)
+        .filter(PageRecord.document_id == document_id, PageRecord.page_number == page_number)
+        .first()
+    )
+    if not page or not Path(page.image_path).exists():
+        raise HTTPException(status_code=404, detail="Page image not found.")
+    return FileResponse(page.image_path, media_type="image/png")
+
+
+@router.get("/documents/{document_id}/crops/{crop_name}", dependencies=[Depends(verify_api_key)])
+def get_crop_image(document_id: str, crop_name: str, settings: Settings = Depends(get_settings)):
+    if not crop_name.startswith(document_id):
+        raise HTTPException(status_code=403, detail="Crop does not belong to document.")
+    target = resolve_safe_storage_path(settings.storage_path / "crops", crop_name)
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Crop image not found.")
+    return FileResponse(str(target), media_type="image/png")
+
+
+@router.get("/documents/{document_id}/report", dependencies=[Depends(verify_api_key)])
+def download_document_report(document_id: str, db: Session = Depends(get_db)):
+    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    fields = [
+        serialize_field(f)
+        for f in db.query(ExtractedFieldRecord).filter(ExtractedFieldRecord.document_id == document_id).all()
+    ]
+    audits = db.query(AuditLogRecord).filter(AuditLogRecord.document_id == document_id).order_by(AuditLogRecord.id).all()
+    payload = {
+        "schema_version": "2.0",
+        "document": serialize_document(doc),
+        "decision_counts": {
+            "ACCEPT": sum(1 for f in fields if f["decision"] == "ACCEPT"),
+            "SEND_FOR_REVIEW": sum(1 for f in fields if f["decision"] == "SEND_FOR_REVIEW"),
+            "ABSTAIN": sum(1 for f in fields if f["decision"] == "ABSTAIN"),
+            "QUARANTINED": sum(1 for f in fields if f["decision"] == "QUARANTINED"),
+        },
+        "fields": fields,
+        "audit_trail": [
+            {"agent": a.agent, "stage": a.stage, "status": a.status, "duration_ms": a.duration_ms, "details": a.details}
+            for a in audits
+        ],
+    }
+    from fastapi.responses import JSONResponse
+
+    return JSONResponse(
+        content=payload,
+        headers={"Content-Disposition": f'attachment; filename="{document_id}_report.json"'},
+    )
+
+
+@router.delete("/documents/{document_id}", dependencies=[Depends(verify_api_key)])
+def delete_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    paths = [Path(doc.file_path)]
+    if doc.quarantine_path:
+        paths.append(Path(doc.quarantine_path))
+    for p in db.query(PageRecord).filter(PageRecord.document_id == document_id).all():
+        paths.append(Path(p.image_path))
+        if p.preprocessed_path:
+            paths.append(Path(p.preprocessed_path))
+    for crop in (settings.storage_path / "crops").glob(f"{document_id}_*"):
+        paths.append(crop)
+
+    removed_files = safe_delete_paths(paths, settings.storage_path)
+    db.delete(doc)
+    db.commit()
+    return {"deleted": True, "document_id": document_id, "removed_files": removed_files}
+
+
+@router.get("/security/events", dependencies=[Depends(verify_api_key)])
+def list_security_events(limit: int = Query(default=100, ge=1, le=300), db: Session = Depends(get_db)):
+    rows = db.query(SecurityEventRecord).order_by(desc(SecurityEventRecord.created_at)).limit(limit).all()
+    return {
+        "events": [
+            {
+                "id": r.id,
+                "document_id": r.document_id,
+                "event_type": r.event_type,
+                "severity": r.severity,
+                "message": r.message,
+                "details": json.loads(r.details_json or "{}"),
+                "created_at": r.created_at.isoformat() + "Z" if r.created_at else None,
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.post("/security/prompt-test")
+def test_prompt_injection(payload: PromptTestRequest):
+    return detect_prompt_injection(payload.text)

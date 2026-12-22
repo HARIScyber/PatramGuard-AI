@@ -1,0 +1,139 @@
+"""FastAPI application entry point for PatramGuard AI."""
+
+from __future__ import annotations
+
+import shutil
+from contextlib import asynccontextmanager
+from datetime import datetime
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from backend.api import (
+    document_routes,
+    evaluation_routes,
+    extraction_routes,
+    review_routes,
+    verification_routes,
+)
+from backend.config import get_settings
+from backend.database.models import init_db
+from backend.model.patram_client import ModelAdapterError, PatramClient
+from backend.utils.logging_utils import configure_safe_logging
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    configure_safe_logging()
+    get_settings().ensure_storage_dirs()
+    init_db()
+    yield
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.2.0",
+        description="Agentic, Secure and Self-Verifying Document Intelligence System powered by BharatGen Patram 1.5 - 7B (with strict execution-mode separation).",
+        lifespan=lifespan,
+    )
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(ModelAdapterError)
+    async def model_adapter_error_handler(request: Request, exc: ModelAdapterError):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error_code": exc.error_code,
+                "message": str(exc),
+                "details": exc.details,
+                "silent_fallback": False,
+            },
+        )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    app.include_router(document_routes.router)
+    app.include_router(extraction_routes.router)
+    app.include_router(verification_routes.router)
+    app.include_router(review_routes.router)
+    app.include_router(evaluation_routes.router)
+
+    @app.get("/health", tags=["system"])
+    def health():
+        return {
+            "status": "ok",
+            "service": settings.app_name,
+            "timestamp": datetime.utcnow().isoformat() + "Z",
+        }
+
+    @app.get("/api/v1/system/status", tags=["system"])
+    def system_status():
+        client = PatramClient(settings)
+        yara_py = False
+        try:
+            import yara  # type: ignore  # noqa: F401
+            yara_py = True
+        except ImportError:
+            pass
+        presidio_ok = False
+        try:
+            import presidio_analyzer  # type: ignore  # noqa: F401
+            presidio_ok = True
+        except ImportError:
+            pass
+        pymupdf_ok = False
+        try:
+            import pymupdf  # type: ignore  # noqa: F401
+            pymupdf_ok = True
+        except ImportError:
+            pass
+
+        return {
+            "service": settings.app_name,
+            "version": "0.1.0",
+            "model": client.get_status(),
+            "security_tools": {
+                "clamav_cli": bool(shutil.which(settings.clamav_command)),
+                "yara_python": yara_py,
+                "presidio_analyzer": presidio_ok,
+                "pymupdf": pymupdf_ok,
+                "prompt_protection": settings.enable_prompt_protection,
+                "pii_log_masking": settings.mask_pii_in_logs,
+            },
+            "thresholds": {
+                "accept_risk_threshold": settings.accept_risk_threshold,
+                "review_risk_threshold": settings.review_risk_threshold,
+                "min_image_quality_score": settings.min_image_quality_score,
+                "min_independent_agreement": settings.min_independent_agreement,
+                "min_crop_agreement": settings.min_crop_agreement,
+            },
+            "storage": {
+                "max_upload_size_mb": settings.max_upload_size_mb,
+                "allowed_extensions": settings.allowed_extension_list,
+                "retention_hours": settings.document_retention_hours,
+            },
+        }
+
+    return app
+
+
+app = create_app()

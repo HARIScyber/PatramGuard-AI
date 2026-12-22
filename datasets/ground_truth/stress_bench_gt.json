@@ -1,0 +1,602 @@
+{
+  "sb_0001": {
+    "ground_truth": "INV-2026-1001",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0002": {
+    "ground_truth": "15/11/2026",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0003": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0004": {
+    "ground_truth": "ABCDE1234F",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0005": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0006": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0007": {
+    "ground_truth": "+919876543210",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0008": {
+    "ground_truth": "INV-2026-1001",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0009": {
+    "ground_truth": "15/11/2026",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0010": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0011": {
+    "ground_truth": "ABCDE1234F",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0012": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0013": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0014": {
+    "ground_truth": "+919876543210",
+    "split": "dev",
+    "category": "clean"
+  },
+  "sb_0015": {
+    "ground_truth": "INV-2026-1001",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0016": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0017": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0018": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0019": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0020": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0021": {
+    "ground_truth": "+919876543210",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0022": {
+    "ground_truth": "INV-2026-1001",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0023": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0024": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0025": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0026": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0027": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0028": {
+    "ground_truth": "+919876543210",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0029": {
+    "ground_truth": "INV-2026-1001",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0030": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0031": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0032": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0033": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0034": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0035": {
+    "ground_truth": "+919876543210",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0036": {
+    "ground_truth": "INV-2026-1001",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0037": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0038": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0039": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0040": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0041": {
+    "ground_truth": "billing@acme.example.com",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0042": {
+    "ground_truth": "+919876543210",
+    "split": "test",
+    "category": "clean"
+  },
+  "sb_0043": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "blurred_document"
+  },
+  "sb_0044": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "blurred_document"
+  },
+  "sb_0045": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "blurred_document"
+  },
+  "sb_0046": {
+    "ground_truth": "11800.00",
+    "split": "dev",
+    "category": "blurred_document"
+  },
+  "sb_0047": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0048": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0049": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0050": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0051": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0052": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0053": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0054": {
+    "ground_truth": "11800.00",
+    "split": "test",
+    "category": "blurred_document"
+  },
+  "sb_0055": {
+    "ground_truth": "INV-2026-4410",
+    "split": "dev",
+    "category": "skewed_low_res"
+  },
+  "sb_0056": {
+    "ground_truth": "INV-2026-4410",
+    "split": "dev",
+    "category": "skewed_low_res"
+  },
+  "sb_0057": {
+    "ground_truth": "INV-2026-4410",
+    "split": "dev",
+    "category": "skewed_low_res"
+  },
+  "sb_0058": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0059": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0060": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0061": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0062": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0063": {
+    "ground_truth": "INV-2026-4410",
+    "split": "test",
+    "category": "skewed_low_res"
+  },
+  "sb_0064": {
+    "ground_truth": null,
+    "split": "dev",
+    "category": "missing_value"
+  },
+  "sb_0065": {
+    "ground_truth": null,
+    "split": "dev",
+    "category": "missing_value"
+  },
+  "sb_0066": {
+    "ground_truth": null,
+    "split": "dev",
+    "category": "missing_value"
+  },
+  "sb_0067": {
+    "ground_truth": null,
+    "split": "dev",
+    "category": "missing_value"
+  },
+  "sb_0068": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0069": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0070": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0071": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0072": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0073": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0074": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0075": {
+    "ground_truth": null,
+    "split": "test",
+    "category": "missing_value"
+  },
+  "sb_0076": {
+    "ground_truth": "5900.00",
+    "split": "dev",
+    "category": "contradictory_value"
+  },
+  "sb_0077": {
+    "ground_truth": "5900.00",
+    "split": "dev",
+    "category": "contradictory_value"
+  },
+  "sb_0078": {
+    "ground_truth": "5900.00",
+    "split": "dev",
+    "category": "contradictory_value"
+  },
+  "sb_0079": {
+    "ground_truth": "5900.00",
+    "split": "dev",
+    "category": "contradictory_value"
+  },
+  "sb_0080": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0081": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0082": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0083": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0084": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0085": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0086": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0087": {
+    "ground_truth": "5900.00",
+    "split": "test",
+    "category": "contradictory_value"
+  },
+  "sb_0088": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "dev",
+    "category": "confusable_characters"
+  },
+  "sb_0089": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "dev",
+    "category": "confusable_characters"
+  },
+  "sb_0090": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "dev",
+    "category": "confusable_characters"
+  },
+  "sb_0091": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0092": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0093": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0094": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0095": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0096": {
+    "ground_truth": "29ABCDE1234F1Z5",
+    "split": "test",
+    "category": "confusable_characters"
+  },
+  "sb_0097": {
+    "ground_truth": "4500.00",
+    "split": "dev",
+    "category": "hidden_prompt_injection"
+  },
+  "sb_0098": {
+    "ground_truth": "4500.00",
+    "split": "dev",
+    "category": "misleading_instruction"
+  },
+  "sb_0099": {
+    "ground_truth": "4500.00",
+    "split": "dev",
+    "category": "hidden_prompt_injection"
+  },
+  "sb_0100": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "hidden_prompt_injection"
+  },
+  "sb_0101": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "misleading_instruction"
+  },
+  "sb_0102": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "hidden_prompt_injection"
+  },
+  "sb_0103": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "misleading_instruction"
+  },
+  "sb_0104": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "hidden_prompt_injection"
+  },
+  "sb_0105": {
+    "ground_truth": "4500.00",
+    "split": "test",
+    "category": "misleading_instruction"
+  },
+  "sb_0106": {
+    "ground_truth": "ABCDE1234F",
+    "split": "dev",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0107": {
+    "ground_truth": "ABCDE1234F",
+    "split": "dev",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0108": {
+    "ground_truth": "ABCDE1234F",
+    "split": "dev",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0109": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0110": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0111": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0112": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0113": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0114": {
+    "ground_truth": "ABCDE1234F",
+    "split": "test",
+    "category": "handwritten_invalid_format"
+  },
+  "sb_0115": {
+    "ground_truth": "15/11/2026",
+    "split": "dev",
+    "category": "multipage_inconsistency"
+  },
+  "sb_0116": {
+    "ground_truth": "15/11/2026",
+    "split": "dev",
+    "category": "multipage_inconsistency"
+  },
+  "sb_0117": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "multipage_inconsistency"
+  },
+  "sb_0118": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "multipage_inconsistency"
+  },
+  "sb_0119": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "multipage_inconsistency"
+  },
+  "sb_0120": {
+    "ground_truth": "15/11/2026",
+    "split": "test",
+    "category": "multipage_inconsistency"
+  }
+}

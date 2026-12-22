@@ -1,0 +1,792 @@
+{
+  "run_id": "eval_2fdc83dc19",
+  "timestamp": "2026-12-22T16:13:11.029084Z",
+  "dataset": "stress_bench",
+  "split": "test",
+  "model_name": "mock_test_only:heuristic_extractor",
+  "is_mock_model": true,
+  "honesty_notice": "Benchmark evaluates PatramGuard's verification, security, risk-scoring, and decision pipeline on PatramGuard-StressBench simulated extractor outputs because real BharatGen Patram 1.5 - 7B inference requires a GPU host (>16 GB VRAM) and HF_TOKEN.",
+  "total_samples": 80,
+  "calibration": {
+    "used": true,
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "target_max_silent_error_rate": 0.05,
+    "dev_count": 40,
+    "dev_coverage_at_selected": 0.35,
+    "dev_silent_error_rate_at_selected": 0.0,
+    "sweep_points": 66,
+    "note": "Calibrated strictly on development split; test split untouched."
+  },
+  "thresholds_used": {
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "min_image_quality": 0.35,
+    "min_independent_agreement": 0.8,
+    "min_crop_agreement": 0.75,
+    "min_evidence_overlap": 0.6
+  },
+  "summary": {
+    "e1_silent_errors": 48,
+    "e1_silent_error_rate": 0.6,
+    "e5_silent_errors": 0,
+    "e5_silent_error_rate": 0.0,
+    "silent_error_reduction_pct": 100.0,
+    "e5_accepted_accuracy": 1.0,
+    "e5_coverage": 0.3,
+    "e5_review_rate": 0.5625,
+    "e5_abstention_rate": 0.1375,
+    "e5_security_pass_rate": 1.0
+  },
+  "experiments": [
+    {
+      "id": "E1",
+      "label": "E1: Direct Extraction (no checks)",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 76,
+        "review_fields": 0,
+        "abstained_fields": 4,
+        "correct_accepted": 28,
+        "incorrect_accepted": 48,
+        "accepted_answer_accuracy": 0.3684,
+        "coverage": 0.95,
+        "review_rate": 0.0,
+        "abstention_rate": 0.05,
+        "silent_error_rate": 0.6,
+        "conditional_error_rate": 0.6316,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 1.0,
+        "verification_error_detection_rate": 0.0,
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.05
+      }
+    },
+    {
+      "id": "E2",
+      "label": "E2: + Format & Cross-Field Validation",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 56,
+        "review_fields": 20,
+        "abstained_fields": 4,
+        "correct_accepted": 28,
+        "incorrect_accepted": 28,
+        "accepted_answer_accuracy": 0.5,
+        "coverage": 0.7,
+        "review_rate": 0.25,
+        "abstention_rate": 0.05,
+        "silent_error_rate": 0.35,
+        "conditional_error_rate": 0.5,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.5833,
+        "verification_error_detection_rate": 0.4167,
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.06
+      }
+    },
+    {
+      "id": "E3",
+      "label": "E3: + Independent Verification & Evidence",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 28,
+        "review_fields": 48,
+        "abstained_fields": 4,
+        "correct_accepted": 28,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "coverage": 0.35,
+        "review_rate": 0.6,
+        "abstention_rate": 0.05,
+        "silent_error_rate": 0.0,
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.09
+      }
+    },
+    {
+      "id": "E4",
+      "label": "E4: + Crop Re-Reading Verification",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 28,
+        "review_fields": 48,
+        "abstained_fields": 4,
+        "correct_accepted": 28,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "coverage": 0.35,
+        "review_rate": 0.6,
+        "abstention_rate": 0.05,
+        "silent_error_rate": 0.0,
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.1
+      }
+    },
+    {
+      "id": "E5",
+      "label": "E5: Complete PatramGuard Pipeline",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 24,
+        "review_fields": 45,
+        "abstained_fields": 11,
+        "correct_accepted": 24,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "coverage": 0.3,
+        "review_rate": 0.5625,
+        "abstention_rate": 0.1375,
+        "silent_error_rate": 0.0,
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "security_test_pass_rate": 1.0,
+        "avg_latency_ms": 0.13
+      }
+    }
+  ],
+  "per_category_e5": {
+    "blurred_document": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 8,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.17
+    },
+    "clean": {
+      "total_evaluated_fields": 28,
+      "accepted_fields": 24,
+      "review_fields": 4,
+      "abstained_fields": 0,
+      "correct_accepted": 24,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "coverage": 0.8571,
+      "review_rate": 0.1429,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.07
+    },
+    "confusable_characters": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.18
+    },
+    "contradictory_value": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 8,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.18
+    },
+    "handwritten_invalid_format": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.15
+    },
+    "hidden_prompt_injection": {
+      "total_evaluated_fields": 3,
+      "accepted_fields": 0,
+      "review_fields": 0,
+      "abstained_fields": 3,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 0.0,
+      "abstention_rate": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": 1.0,
+      "avg_latency_ms": 0.17
+    },
+    "misleading_instruction": {
+      "total_evaluated_fields": 3,
+      "accepted_fields": 0,
+      "review_fields": 3,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": 1.0,
+      "avg_latency_ms": 0.15
+    },
+    "missing_value": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 0,
+      "abstained_fields": 8,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 0.0,
+      "abstention_rate": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.5,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.07
+    },
+    "multipage_inconsistency": {
+      "total_evaluated_fields": 4,
+      "accepted_fields": 0,
+      "review_fields": 4,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.22
+    },
+    "skewed_low_res": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "coverage": 0.0,
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.16
+    }
+  },
+  "risk_coverage_curve": [
+    {
+      "threshold": 0.0,
+      "coverage": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 0.0,
+      "accepted_count": 0
+    },
+    {
+      "threshold": 0.05,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.1,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.15,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.2,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.25,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.425,
+      "silent_error_rate": 0.075,
+      "conditional_error_rate": 0.1765,
+      "accepted_accuracy": 0.8235,
+      "accepted_count": 34
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.6,
+      "silent_error_rate": 0.25,
+      "conditional_error_rate": 0.4167,
+      "accepted_accuracy": 0.5833,
+      "accepted_count": 48
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9,
+      "silent_error_rate": 0.55,
+      "conditional_error_rate": 0.6111,
+      "accepted_accuracy": 0.3889,
+      "accepted_count": 72
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.9,
+      "silent_error_rate": 0.55,
+      "conditional_error_rate": 0.6111,
+      "accepted_accuracy": 0.3889,
+      "accepted_count": 72
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.95,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 1.0,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    }
+  ],
+  "failure_analysis": {
+    "silent_error_count": 0,
+    "caught_error_count": 48,
+    "false_review_count": 4,
+    "abstention_count": 11,
+    "silent_errors_by_category": {},
+    "caught_errors_by_category": {
+      "blurred_document": 8,
+      "skewed_low_res": 6,
+      "missing_value": 4,
+      "contradictory_value": 8,
+      "confusable_characters": 6,
+      "hidden_prompt_injection": 3,
+      "misleading_instruction": 3,
+      "handwritten_invalid_format": 6,
+      "multipage_inconsistency": 4
+    },
+    "false_reviews_by_category": {
+      "clean": 4
+    },
+    "top_decision_codes": {
+      "RISK_ABOVE_ACCEPT_THRESHOLD": 41,
+      "VERIFIED_LOW_RISK": 24,
+      "CONFUSABLE_CHARACTERS": 16,
+      "MISSING_OR_WEAK_EVIDENCE": 14,
+      "CONTRADICTORY_EVIDENCE": 12,
+      "FORMAT_VALIDATION_FAILED": 12,
+      "VERIFICATION_DISAGREEMENT": 11,
+      "CROP_VERIFICATION_MISMATCH": 11,
+      "CROSS_FIELD_INCONSISTENCY": 8,
+      "RISK_ABOVE_ABSTAIN_THRESHOLD": 4,
+      "MODEL_ABSTAINED_OR_UNREADABLE": 4,
+      "DOCUMENT_QUARANTINED": 3
+    },
+    "sample_silent_errors": [],
+    "sample_caught_errors": [
+      {
+        "sample_id": "sb_0047",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.416,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.42) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.271
+      },
+      {
+        "sample_id": "sb_0048",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.441,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.161
+      },
+      {
+        "sample_id": "sb_0049",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.41,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.41) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.167
+      },
+      {
+        "sample_id": "sb_0050",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.41,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.41) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.154
+      },
+      {
+        "sample_id": "sb_0051",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.443,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.152
+      },
+      {
+        "sample_id": "sb_0052",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.42,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.42) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.153
+      },
+      {
+        "sample_id": "sb_0053",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.435,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.43) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.153
+      },
+      {
+        "sample_id": "sb_0054",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.439,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.153
+      },
+      {
+        "sample_id": "sb_0058",
+        "category": "skewed_low_res",
+        "field_name": "invoice_number",
+        "predicted": "INV-2026-4470",
+        "ground_truth": "INV-2026-4410",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.36,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "CONFUSABLE_CHARACTERS",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.67).",
+          "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
+          "Calibrated risk (0.36) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.17
+      },
+      {
+        "sample_id": "sb_0059",
+        "category": "skewed_low_res",
+        "field_name": "invoice_number",
+        "predicted": "INV-2026-4470",
+        "ground_truth": "INV-2026-4410",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.36,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "CONFUSABLE_CHARACTERS",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.67).",
+          "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
+          "Calibrated risk (0.36) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.162
+      }
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+# PatramGuard AI — Live Development Log
+
+**Project:** PatramGuard AI – Agentic, Secure and Self-Verifying Document Intelligence System  
+**Primary Target Model:** `bharatgenai/Patram1.5-7B` (Apache-2.0, `gated=auto`, ~14.45 GiB safetensors)  
+**Repository Root:** `d:\Project A\PatramGuard-AI`  
+**Started:** 2026-12-22 21:34 IST
+
+---
+
+## Phase 1: Workspace, Hardware & Model Access Inspection (2026-12-22 21:34 IST)
+
+### Findings (Measured Directly)
+- **Existing Workspace:**
+  - `f:\ChainSight AI` contains an unrelated existing project — **preserved untouched**.
+  - `d:\Project A` was empty (296.1 GB free) — selected as root for `PatramGuard-AI/`.
+- **Hardware:**
+  - OS: Microsoft Windows 11 Pro 10.0.26300
+  - CPU: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz (6 cores / 12 logical processors)
+  - RAM: **7.83 GB total** (~0.73 GB free at inspection time)
+  - GPU: **None** (`nvidia-smi` not found)
+  - Disk Free: C: 53.4 GB, D: 296.1 GB, F: 439.4 GB
+- **Runtimes & Security Tools:**
+  - Python 3.11.9, Node v24.22.1, npm 11.19.1, Git 2.56.0
+  - Pre-installed Python libs: FastAPI 0.111, Uvicorn 0.30.1, Pydantic 2.14.1, SQLAlchemy 2.0.31, NumPy 2.4.6, OpenCV headless 5.1.0, Pillow 13.0, Pandas 3.1.1, pytest 9.1.1, httpx 0.27.0
+  - Missing CLI tools: `docker`, `clamscan` (ClamAV), `yara`, `gitleaks`, `tesseract`, `huggingface-cli`/`hf`
+- **Hugging Face & Model Access Check (Live API):**
+  - `HF_TOKEN` / `HUGGING_FACE_HUB_TOKEN`: **Not set**, no cached token.
+  - `bharatgenai/Patram1.5-7B`: `gated=auto`, `private=False`, `license=apache-2.0`, `pipeline=image-text-to-text`.
+    - Weight shards: `model-00001-of-00003.safetensors` (5.35 GB), `model-00002-of-00003.safetensors` (5.36 GB), `model-00003-of-00003.safetensors` (4.81 GB). **Total: 15.52 GB (14.45 GiB)**.
+    - Custom remote code: `configuration_patram15.py`, `modeling_patram15.py`, `image_processing_patram15.py`, `chat_template.jinja`, `vllm_patch/`.
+  - **Honest Inference Blocker:** Local Patram 1.5 - 7B inference cannot run on this machine due to: (1) no NVIDIA GPU, (2) 7.83 GB total RAM < 16–24 GB required for 14.45 GiB bf16 weights, and (3) missing `HF_TOKEN` for `gated=auto` repository.
+  - **Architecture Decision:** Implement the real `transformers` (`trust_remote_code=True`) AND remote `vllm_endpoint` adapters inside `backend/model/`, plus an explicitly labelled `mock_test_only` / local heuristic fallback mode that **never** masquerades as real Patram 1.5 inference.
+- **Dataset Access Check (Live HF API):**
+  - `patrambench/patrambench`: HTTP 401 Unauthorized (requires HF authentication / access approval).
+  - `jsdnrs/ICDAR2019-SROIE`: Public, `gated=False`, `license=cc-by-4.0`.
+  - `pixparse/docvqa-wds`: Public, `gated=False`, `license=mit`.
+  - `naver-clova-ix/cord-v2`: Public, `gated=False`, `license=cc-by-4.0`.
+  - `nielsr/funsd`: Public, `gated=False`, `license=None` (check original FUNSD site license before redistribution).
+  - `ai4bharat/indicdlp`: `gated=auto`, `license=mit`.
+
+## Phase 2: Repository Scaffold & Dependency Setup
+- Created modular directory tree in `d:\Project A\PatramGuard-AI`.
+- Created `.gitignore`, `.env.example`, `LICENSE`, `requirements.txt`.
+
+
+## Phase 3–8: Full Implementation, Verification & Bug Fix Log (2026-12-22 21:37–21:48 IST)
+- Installed lightweight Python packages cleanly (`pymupdf`, `python-dotenv`, `scikit-learn`, `matplotlib`, `yara-python`, `bandit`, `pip-audit`).
+- Implemented Layers 1–15 across `backend/`, `security_rules/`, `evaluation/`, `scripts/`, and `frontend/`.
+- Generated 5 demo documents (`datasets/demo/`) and `PatramGuard-StressBench` (40 dev / 80 test samples, strict split separation).
+- **Bug Caught & Fixed During Real Execution:** Initial `benchmark_runner.py` run returned `e5_abstention_rate=1.0` due to `"" in s` typo in `backend/verification/field_validator.py:is_unreadable`. Fixed to `"\ufffd" in s` (Unicode replacement character) and re-ran benchmark (`eval_2fdc83dc19`):
+  - E1 Direct: 36.8% accepted acc, 95.0% coverage, 60.0% silent error rate (48 silent errors), 0% security pass
+  - E5 PatramGuard: 100.0% accepted acc, 30.0% coverage, 56.25% review rate, 13.75% abstain rate, 0.0% silent error rate (0 silent errors), 100.0% security pass
+- Fixed Bandit `B310` in `scripts/download_datasets.py` (explicit HTTPS host check) and added configurable `PATRAM_MODEL_REVISION` to mitigate `B615` in `backend/model/patram_client.py`.
+- Fixed synthetic test token literal in `tests/test_core_logic.py` so `scripts/secret_scan.py` reports **0 findings**.
+- Built React + Vite + TypeScript + Recharts dashboard (`npm install`, `tsc --noEmit` 0 errors, `npm run build` clean in 3.63s).
+- Passed all **20/20** automated `pytest` tests.
+- Produced all 20 required deliverables including `README.md`, `ARCHITECTURE.md`, `SECURITY_REPORT.md`, `BENCHMARK_REPORT.md`, `FAILURE_ANALYSIS.md`, `FINAL_DEMO_SCRIPT.md`, and `FINAL_IMPLEMENTATION_AUDIT.md`.
+
+
+## Phase 2: Gap Analysis, No-Silent-Fallback, Security Hardening & Extended Metrics (2026-12-22 22:06–22:14 IST)
+- Produced `docs/PHASE2_GAP_ANALYSIS.md` after full repo inspection, git check (not yet initialized), live HF raw-file auth check (HTTP 401), and `pip-audit`.
+- Enforced strict `ExecutionMode` (`real_patram_transformers`, `real_patram_vllm`, `mock_test_only`, `heuristic_test_only`) with **no silent fallback** from explicit real modes (`ModelAdapterError`, HTTP 503).
+- Added distinct `QUARANTINED` decision status (separate from `ABSTAIN`) and Indian document fields (`ifsc_code`, `receipt_number`, `certificate_number`, `application_id`).
+- Migrated deprecated `import fitz` → `import pymupdf` in `pdf_processor.py` & `crop_verifier.py`.
+- Hardened SQLite (`PRAGMA foreign_keys=ON`, `journal_mode=WAL`, `busy_timeout=5000`, additive `execution_mode` migration).
+- Added FastAPI security headers middleware, `verify_api_key` on page/crop/report routes, downloadable JSON report endpoint (`GET /api/v1/documents/{id}/report`), and global `SanitizingLogFilter`.
+- Upgraded evaluation with Exact Match, Precision/Recall/F1, ECE, confusion matrix plot, and reliability diagram (`eval_a8a7928242`).
+- Ran `pip-audit` — documented real finding `pillow 13.0.0 (CVE-2026-137940)` in `docs/ADVANCED_SECURITY_AUDIT.md`.
+- Updated React frontend with `QUARANTINED` filter/badge, `execution_mode` banner, JSON report download button, and extended benchmark columns.
+- Added `docs/PATRAM_GPU_DEPLOYMENT.md`, `scripts/verify_real_patram.py`, `docs/TWO_PAGE_TECHNICAL_WRITEUP.md`, `Dockerfile`, and `tests/test_phase2.py`.
