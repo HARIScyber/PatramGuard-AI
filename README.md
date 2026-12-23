@@ -96,7 +96,7 @@ python -m scripts.secret_scan
 | E4: + Crop Re-Reading | 100.0% | 35.0% | 60.0% | 5.0% | 0.0% | 0.0% |
 | E5: Full PatramGuard Pipeline | **100.0%** | **30.0%** | 56.2% | 13.8% | **0.0%** | **100.0%** |
 
-See [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md), [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY_REPORT.md](SECURITY_REPORT.md), and [FINAL_IMPLEMENTATION_AUDIT.md](FINAL_IMPLEMENTATION_AUDIT.md).
+See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md), [FAILURE_ANALYSIS.md](FAILURE_ANALYSIS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY_REPORT.md](SECURITY_REPORT.md), and [FINAL_IMPLEMENTATION_AUDIT.md](FINAL_IMPLEMENTATION_AUDIT.md).
 
 ## License
 MIT License — see [LICENSE](LICENSE). Model weights `bharatgenai/Patram1.5-7B` are licensed Apache-2.0 by BharatGen.

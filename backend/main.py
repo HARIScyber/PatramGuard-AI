@@ -130,10 +130,20 @@ def create_app() -> FastAPI:
         except ImportError:
             pass
 
+        from backend.verification.ocr_reader import detect_ocr_engine
+
+        ocr_info = detect_ocr_engine(settings.ocr_engine)
         return {
             "service": settings.app_name,
-            "version": "0.1.0",
+            "version": "0.2.0",
             "model": client.get_status(),
+            "ocr": {
+                "configured_engine": settings.ocr_engine,
+                "available": ocr_info.available,
+                "engine": ocr_info.engine,
+                "version": ocr_info.version,
+                "reason": ocr_info.reason,
+            },
             "security_tools": {
                 "clamav_cli": bool(shutil.which(settings.clamav_command)),
                 "yara_python": yara_py,

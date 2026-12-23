@@ -40,7 +40,7 @@ class VerificationAgent:
         cross_errors_map = validate_cross_fields(fields)
         page_img_map = {int(p["page_number"]): Path(p["image_path"]) for p in pages}
         crops_dir = self.settings.storage_path / "crops"
-        ocr_status = detect_ocr_engine()
+        ocr_status = detect_ocr_engine(self.settings.ocr_engine)
         ocr_engine_label = (
             f"{ocr_status.engine}:{ocr_status.version}"
             if ocr_status.available

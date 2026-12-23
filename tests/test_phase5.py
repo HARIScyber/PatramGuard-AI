@@ -112,3 +112,28 @@ def test_wilson_ci_95_and_metric_intervals():
     assert "accepted_answer_accuracy_ci95" in m
     assert "silent_error_rate_ci95" in m
     assert "coverage_ci95" in m
+
+
+def test_ocr_engine_config_none_and_missing():
+    st_none = detect_ocr_engine("none")
+    assert st_none.available is False
+    assert "disabled" in st_none.reason.lower()
+
+    st_missing = detect_ocr_engine("paddleocr")
+    if not st_missing.available:
+        assert st_missing.engine == "paddleocr"
+        assert "not installed" in st_missing.reason.lower()
+
+
+def test_system_status_exposes_ocr_and_version():
+    from fastapi.testclient import TestClient
+    from backend.main import app
+
+    with TestClient(app) as client:
+        r = client.get("/api/v1/system/status")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["version"] == "0.2.0"
+        assert "ocr" in body
+        assert "configured_engine" in body["ocr"]
+        assert "available" in body["ocr"]

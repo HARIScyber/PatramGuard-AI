@@ -53,13 +53,16 @@ class Settings(BaseSettings):
     patram_trust_remote_code: bool = True
     hf_token: str = ""
 
-    # Configurable decision / risk thresholds
+    # Decision & Risk Thresholds (configurable; calibrated on dev split)
     accept_risk_threshold: float = 0.28
     review_risk_threshold: float = 0.62
     min_image_quality_score: float = 0.35
     min_independent_agreement: float = 0.80
     min_crop_agreement: float = 0.75
     min_evidence_overlap: float = 0.60
+
+    # Independent OCR engine preference: auto | paddleocr | rapidocr_onnxruntime | tesseract | none
+    ocr_engine: str = "auto"
 
     @property
     def cors_origin_list(self) -> List[str]:

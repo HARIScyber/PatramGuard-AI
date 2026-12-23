@@ -77,3 +77,10 @@
 - Added `wilson_ci_95` intervals to `evaluation/metrics.py` and `"result_type": "SIMULATED_RESULTS"` to `evaluation/benchmark_runner.py`.
 - Added `tests/test_phase5.py` (all 7 verification scenarios + OCR + Wilson CIs). Total pytest: **43/43 passed**.
 - Bandit (`-ll`): 0 issues. Secret scan: 0 findings. `verify_real_patram`: `STATUS: BLOCKED` (honest).
+
+
+## Finalization Pass: Configurable OCR, PROJECT_STATUS & Push (2026-12-24 01:52 IST)
+- Added `OCR_ENGINE` configuration (`auto | paddleocr | rapidocr_onnxruntime | tesseract | none`) in `backend/config.py`, `.env.example`, `backend/verification/ocr_reader.py`, `backend/agents/verification_agent.py`, and exposed it in `GET /api/v1/system/status`.
+- Added `docs/PROJECT_STATUS.md`, `docs/architecture.md`, `docs/security_report.md`, and `docs/deployment_guide.md`.
+- Added 2 new tests in `tests/test_phase5.py` (`test_ocr_engine_config_none_and_missing`, `test_system_status_exposes_ocr_and_version`).
+- Verification: **45/45 pytest passed** (baseline was 43), Bandit (`-ll`): 0 issues, secret scan: 0 findings, `verify_real_patram`: `STATUS: BLOCKED`.

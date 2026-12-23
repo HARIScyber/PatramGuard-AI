@@ -39,20 +39,46 @@ def _pkg_version(name: str) -> Optional[str]:
         return None
 
 
-def detect_ocr_engine() -> OCRStatus:
-    """Detect the strongest available independent OCR engine installed locally."""
-    v_paddle = _pkg_version("paddleocr")
-    if v_paddle:
-        return OCRStatus(available=True, engine="paddleocr", version=v_paddle)
+def detect_ocr_engine(preferred: str = "auto") -> OCRStatus:
+    """Detect the configured or strongest available independent OCR engine installed locally."""
+    pref = (preferred or "auto").strip().lower()
+    if pref == "none":
+        return OCRStatus(available=False, engine="none", version="n/a", reason="External OCR disabled by configuration (OCR_ENGINE=none).")
 
-    v_rapid = _pkg_version("rapidocr-onnxruntime")
-    if v_rapid:
-        return OCRStatus(available=True, engine="rapidocr_onnxruntime", version=v_rapid)
+    def _check_paddle() -> Optional[OCRStatus]:
+        v = _pkg_version("paddleocr")
+        return OCRStatus(available=True, engine="paddleocr", version=v) if v else None
 
-    v_tess = _pkg_version("pytesseract")
-    tess_bin = shutil.which("tesseract")
-    if v_tess and tess_bin:
-        return OCRStatus(available=True, engine="tesseract", version=v_tess)
+    def _check_rapid() -> Optional[OCRStatus]:
+        v = _pkg_version("rapidocr-onnxruntime")
+        return OCRStatus(available=True, engine="rapidocr_onnxruntime", version=v) if v else None
+
+    def _check_tess() -> Optional[OCRStatus]:
+        v = _pkg_version("pytesseract")
+        if v and shutil.which("tesseract"):
+            return OCRStatus(available=True, engine="tesseract", version=v)
+        return None
+
+    checks = {
+        "paddleocr": _check_paddle,
+        "rapidocr_onnxruntime": _check_rapid,
+        "tesseract": _check_tess,
+    }
+    if pref in checks:
+        hit = checks[pref]()
+        if hit:
+            return hit
+        return OCRStatus(
+            available=False,
+            engine=pref,
+            version="n/a",
+            reason=f"Requested OCR engine '{pref}' is not installed locally.",
+        )
+
+    for fn in checks.values():
+        hit = fn()
+        if hit:
+            return hit
 
     return OCRStatus(
         available=False,
@@ -65,9 +91,9 @@ def detect_ocr_engine() -> OCRStatus:
     )
 
 
-def read_image_with_ocr(image_path: Path) -> OCRResult:
+def read_image_with_ocr(image_path: Path, preferred_engine: str = "auto") -> OCRResult:
     """Run independent OCR on a rendered page or cropped field image."""
-    status = detect_ocr_engine()
+    status = detect_ocr_engine(preferred_engine)
     if not status.available:
         return OCRResult(
             text="",
