@@ -106,22 +106,28 @@ class PatramGuardOrchestrator:
         )
         if security.quarantined:
             quarantine_path = self.security_agent.quarantine_file(file_path, document_id)
+        stopped = security.status in (SecurityStatus.BLOCKED, SecurityStatus.QUARANTINED)
         audit_steps.append(
             {
                 "agent": self.security_agent.name,
                 "stage": "prompt_injection_scan",
                 "status": security.status.value,
                 "duration_ms": round((time.perf_counter() - t0) * 1000, 2),
-                "details": f"detected={security.prompt_injection_detected}, findings={len(security.prompt_injection_findings)}",
+                "details": (
+                    f"detected={security.prompt_injection_detected}, "
+                    f"findings={len(security.prompt_injection_findings)}, "
+                    f"processing_stopped={stopped}, "
+                    f"reason={'security_status_' + security.status.value.lower() if stopped else 'none'}"
+                ),
             }
         )
 
         # Prompt-injection findings are only available after document parsing. Once
         # that scan quarantines the document, do not pass its contents to any model.
-        if security.status in (SecurityStatus.BLOCKED, SecurityStatus.QUARANTINED):
+        if stopped:
             return {
                 "document_id": document_id,
-                "status": "QUARANTINED" if security.quarantined else "BLOCKED",
+                "status": "QUARANTINED",
                 "security": security,
                 "quarantine_path": str(quarantine_path) if quarantine_path else None,
                 "understanding": understanding,
