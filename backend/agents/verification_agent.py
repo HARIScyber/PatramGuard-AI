@@ -20,6 +20,7 @@ from backend.verification.field_validator import (
     validate_field_format,
 )
 from backend.verification.independent_reader import independent_read_field
+from backend.verification.ocr_reader import detect_ocr_engine
 
 
 class VerificationAgent:
@@ -39,6 +40,12 @@ class VerificationAgent:
         cross_errors_map = validate_cross_fields(fields)
         page_img_map = {int(p["page_number"]): Path(p["image_path"]) for p in pages}
         crops_dir = self.settings.storage_path / "crops"
+        ocr_status = detect_ocr_engine()
+        ocr_engine_label = (
+            f"{ocr_status.engine}:{ocr_status.version}"
+            if ocr_status.available
+            else "pymupdf_native_text (no external OCR installed)"
+        )
 
         outcomes: List[VerificationOutcome] = []
         for idx, field in enumerate(fields):
@@ -90,7 +97,7 @@ class VerificationAgent:
                     independent_method=ind_method,
                     verifier_model_id="deterministic:pymupdf_regex_v1",
                     verifier_model_revision="local",
-                    ocr_engine="pymupdf_native_text",
+                    ocr_engine=ocr_engine_label,
                     evidence_source="pdf_text_and_spatial_clip" if document_path.suffix.lower() == ".pdf" else "raster_image_no_ocr",
                     shared_model=shared_model,
                     correlated_error_limitation=limitation,

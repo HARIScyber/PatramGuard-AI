@@ -2,7 +2,20 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List
+
+
+def wilson_ci_95(successes: int, total: int) -> List[float]:
+    """Compute 95% Wilson score confidence interval [low, high] for a proportion."""
+    if total <= 0:
+        return [0.0, 0.0]
+    z = 1.959963984540054
+    p = max(0.0, min(1.0, successes / total))
+    denom = 1.0 + (z * z) / total
+    center = (p + (z * z) / (2.0 * total)) / denom
+    half = (z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * total)) / total)) / denom
+    return [round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)]
 
 
 def compute_ece(records: List[Dict[str, Any]], num_bins: int = 10) -> Dict[str, Any]:
@@ -118,15 +131,19 @@ def compute_metrics(records: List[Dict[str, Any]]) -> Dict[str, Any]:
         "correct_accepted": correct_accepted,
         "incorrect_accepted": incorrect_accepted,
         "accepted_answer_accuracy": round(correct_accepted / len(accepted), 4) if accepted else 0.0,
+        "accepted_answer_accuracy_ci95": wilson_ci_95(correct_accepted, len(accepted)),
         "exact_match_accuracy": round(exact_matches / total, 4),
+        "exact_match_accuracy_ci95": wilson_ci_95(exact_matches, total),
         "precision": round(precision, 4),
         "recall": round(recall, 4),
         "f1_score": round(f1, 4),
         "coverage": round(len(accepted) / total, 4),
+        "coverage_ci95": wilson_ci_95(len(accepted), total),
         "review_rate": round(len(reviewed) / total, 4),
         "abstention_rate": round(len(abstained) / total, 4),
         "quarantine_rate": round(len(quarantined) / total, 4),
         "silent_error_rate": round(incorrect_accepted / total, 4),
+        "silent_error_rate_ci95": wilson_ci_95(incorrect_accepted, total),
         "conditional_error_rate": round(incorrect_accepted / len(accepted), 4) if accepted else 0.0,
         "field_extraction_accuracy": round(raw_correct / total, 4),
         "false_acceptance_rate": round(incorrect_accepted / len(raw_incorrect), 4) if raw_incorrect else 0.0,

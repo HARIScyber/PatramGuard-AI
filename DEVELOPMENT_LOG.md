@@ -68,3 +68,12 @@
 - Ran `pip-audit` — documented real finding `pillow 13.0.0 (CVE-2026-137940)` in `docs/ADVANCED_SECURITY_AUDIT.md`.
 - Updated React frontend with `QUARANTINED` filter/badge, `execution_mode` banner, JSON report download button, and extended benchmark columns.
 - Added `docs/PATRAM_GPU_DEPLOYMENT.md`, `scripts/verify_real_patram.py`, `docs/TWO_PAGE_TECHNICAL_WRITEUP.md`, `Dockerfile`, and `tests/test_phase2.py`.
+
+
+## Phase 5: Independent OCR Pathway, Wilson 95% CIs & Result-Type Separation (2026-12-24 01:25 IST)
+- Branched `phase5/ocr-verification-and-ci` from `phase3/hardening-eval-datasets` (`0931145`).
+- Rechecked hardware/env: 7.83 GB RAM (2.34 GB free), no CUDA GPU, `HF_TOKEN=False`, `PATRAM_ENDPOINT_URL=False`. `pillow 13.0.0` confirmed latest on PyPI.
+- Added `backend/verification/ocr_reader.py` (`paddleocr` / `rapidocr_onnxruntime` / `pytesseract` graceful adapter) and wired real `ocr_engine` status into `VerificationAgent`.
+- Added `wilson_ci_95` intervals to `evaluation/metrics.py` and `"result_type": "SIMULATED_RESULTS"` to `evaluation/benchmark_runner.py`.
+- Added `tests/test_phase5.py` (all 7 verification scenarios + OCR + Wilson CIs). Total pytest: **43/43 passed**.
+- Bandit (`-ll`): 0 issues. Secret scan: 0 findings. `verify_real_patram`: `STATUS: BLOCKED` (honest).

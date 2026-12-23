@@ -1,6 +1,6 @@
 # PatramGuard AI — Failure Analysis
 
-**Run ID:** `eval_6e0ecf8121`  
+**Run ID:** `eval_4515fd24d2`  
 **Dataset / Split:** `stress_bench` / `test`
 
 > Generated strictly from measured evaluation output (`results/latest_benchmark.json`).

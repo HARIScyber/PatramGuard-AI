@@ -351,6 +351,7 @@ def run_benchmark(
         "split": split,
         "model_name": client.adapter.model_name,
         "execution_mode": client.adapter.execution_mode.value,
+        "result_type": "SIMULATED_RESULTS",
         "is_mock_model": True,
         "honesty_notice": (
             "Benchmark evaluates PatramGuard's verification, security, risk-scoring, and "
