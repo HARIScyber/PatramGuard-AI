@@ -116,6 +116,24 @@ class PatramGuardOrchestrator:
             }
         )
 
+        # Prompt-injection findings are only available after document parsing. Once
+        # that scan quarantines the document, do not pass its contents to any model.
+        if security.status in (SecurityStatus.BLOCKED, SecurityStatus.QUARANTINED):
+            return {
+                "document_id": document_id,
+                "status": "QUARANTINED" if security.quarantined else "BLOCKED",
+                "security": security,
+                "quarantine_path": str(quarantine_path) if quarantine_path else None,
+                "understanding": understanding,
+                "model_name": self.patram_client.adapter.model_name,
+                "execution_mode": self.patram_client.adapter.execution_mode.value,
+                "is_mock_model": self.patram_client.adapter.is_mock,
+                "raw_model_response": "Blocked by SecurityAgent before model inference.",
+                "fields": [],
+                "audit_steps": audit_steps,
+                "total_latency_ms": round((time.perf_counter() - t_start) * 1000, 2),
+            }
+
         # Step 4: Extraction (Patram 1.5 adapter or labelled test-only fallback)
         t0 = time.perf_counter()
         image_paths = [Path(p["preprocessed_path"]) for p in understanding["pages"]]

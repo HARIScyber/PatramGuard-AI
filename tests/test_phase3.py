@@ -10,9 +10,11 @@ import httpx
 from fastapi.testclient import TestClient
 
 from backend.config import Settings
+from backend.agents.orchestrator import PatramGuardOrchestrator
 from backend.main import app
 from backend.model.patram_client import ModelAdapterError, VLLMEndpointAdapter
-from backend.schemas.models import RawExtractedField
+from backend.processing.ingestion import ValidationResult
+from backend.schemas.models import RawExtractedField, SecurityScanResult, SecurityStatus
 from backend.security.prompt_protection import detect_prompt_injection
 from backend.verification.evidence_checker import detect_confusable_characters, detect_document_contradictions
 from backend.verification.field_validator import validate_cross_fields, validate_field_format
@@ -152,3 +154,33 @@ def test_security_adversarial_suite():
         with patch("backend.security.access_control.get_settings", return_value=Settings(api_key="secret123")):
             r_unauth = client.get("/api/v1/documents/doc_missing/report")
             assert r_unauth.status_code == 401
+
+
+def test_prompt_injection_quarantine_stops_before_extraction(tmp_path: Path):
+    settings = Settings(storage_root=str(tmp_path), patram_mode="mock_test_only")
+    orchestrator = PatramGuardOrchestrator(settings=settings)
+    clean_scan = SecurityScanResult(status=SecurityStatus.CLEAN)
+    quarantined_scan = SecurityScanResult(
+        status=SecurityStatus.QUARANTINED,
+        quarantined=True,
+        prompt_injection_detected=True,
+        alerts=["prompt injection detected"],
+    )
+    orchestrator.security_agent.scan_file = MagicMock(return_value=clean_scan)
+    orchestrator.security_agent.scan_text_for_injection = MagicMock(return_value=quarantined_scan)
+    orchestrator.security_agent.quarantine_file = MagicMock(return_value=tmp_path / "quarantined.pdf")
+    orchestrator.understanding_agent.analyze_document = MagicMock(
+        return_value={"page_count": 1, "pages": [], "full_text": "injected instructions", "all_hidden_snippets": []}
+    )
+    orchestrator.extraction_agent.extract = MagicMock(side_effect=AssertionError("model extraction must not run"))
+
+    result = orchestrator.run_pipeline(
+        document_id="doc_injection_test",
+        file_path=tmp_path / "input.pdf",
+        validation=ValidationResult(valid=True),
+    )
+
+    assert result["status"] == "QUARANTINED"
+    assert result["fields"] == []
+    assert result["audit_steps"][-1]["stage"] == "prompt_injection_scan"
+    orchestrator.extraction_agent.extract.assert_not_called()

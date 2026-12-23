@@ -5,6 +5,10 @@
 **Repository:** https://github.com/HARIScyber/PatramGuard-AI  
 **Active Branch:** `phase5/ocr-verification-and-ci` (NOT merged into `main`)
 
+## Independent Audit Update (2026-12-24)
+
+At audit start, commit `9e7f524eea2b324b9c017d6edf465f5222932a8c`, independent local checks found 45 pytest tests passing (two deprecation warnings) and a successful Vite production build (592.56 kB JS chunk warning). The prompt-injection quarantine ordering issue has since been fixed with an early halt and regression test; **46 pytest tests now pass** (two deprecation warnings). No `.github/workflows/` directory was present, so CI is not verified and should not be described as green. Real Patram inference remains blocked on this host. The simulated benchmark remains explicitly distinct from real model evaluation. See [PROJECT_AUDIT_REPORT.md](PROJECT_AUDIT_REPORT.md) and [FINAL_EXECUTION_CHECKLIST.md](FINAL_EXECUTION_CHECKLIST.md).
+
 ## Project Maturity
 **Hackathon-Ready MVP + Hardened Verification/Security Shell** — ready to plug directly into a live GPU `vllm serve bharatgenai/Patram1.5-7B --trust-remote-code` endpoint.
 

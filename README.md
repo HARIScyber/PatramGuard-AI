@@ -1,5 +1,7 @@
 # PatramGuard AI
 
+> **Audit note (2026-12-24):** Local verification found 46 pytest tests passing and a successful frontend build, but no GitHub Actions workflow exists in this checkout and real Patram 1.5 inference has not been demonstrated. Current benchmark artifacts are simulated/heuristic results. The prompt-injection quarantine flow now halts before extraction and has a regression test. See [docs/PROJECT_AUDIT_REPORT.md](docs/PROJECT_AUDIT_REPORT.md) for findings and remaining blockers.
+
 **Agentic, Secure, and Self-Verifying Document Intelligence System**  
 Primary Target Model: **BharatGen Patram 1.5 – 7B** (`bharatgenai/Patram1.5-7B`, Apache-2.0)
 
