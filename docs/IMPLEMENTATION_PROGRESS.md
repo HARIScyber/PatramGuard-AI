@@ -16,6 +16,7 @@
 - Added Redis-backed shared upload/processing rate limits, global/per-user job admission, bounded queue responses and cooperative processing deadlines, with explicit local fallback or strict fail-closed mode.
 - Added isolated OCR worker execution with hard timeout, worker-crash handling, resource limits, structured OCR geometry and a synthetic benchmark harness.
 - Hardened real Patram responses with strict JSON/schema validation, explicit model states, endpoint model-ID readiness checks and evidence-grounded review behavior.
+- Added a terminable local Transformers Patram worker with hard timeout, cleanup and structured crash recovery.
 - Added structured malformed-document errors and cleanup of generated page/preprocessing/crop artifacts on decode failure.
 - Added regression tests for OCR, OCR safe-policy decisions, metadata persistence, malformed/empty documents, timeout/image failures, ownership, reviewer spoofing, queue capacity and rate limits.
 - Fixed `scripts/verify_real_patram.py` so it runs from the repository root.
@@ -24,7 +25,7 @@
 
 | Command | Result |
 |---|---|
-| `python -m pytest -q` | **80 passed**, 1 Starlette/httpx deprecation warning |
+| `python -m pytest -q` | **87 passed**, 1 Starlette/httpx deprecation warning |
 | `python scripts/benchmark_ocr.py --output results/ocr_benchmark.json` | 10 synthetic cases; 0 real OCR executions because no OCR runtime is installed; metrics unmeasured |
 | `python -m compileall -q backend evaluation scripts tests` | Passed |
 | `python scripts/secret_scan.py` | Clean: 0 potential secrets |
@@ -46,6 +47,10 @@
 - `pip-audit` currently flags `pillow 13.0.0 / CVE-2026-137940` with no fix version reported.
 - Real OCR remains blocked: `pytesseract`, Tesseract CLI, RapidOCR and PaddleOCR were unavailable on the validation host.
 - Real Patram inference remains blocked by no CUDA GPU, insufficient RAM, no HF token and no configured trusted endpoint.
+- Recovery check confirmed `HF_TOKEN` was not present in the Codex process; no model download was attempted.
+- Local Transformers inference is now process-isolated with hard timeout and worker-crash tests; genuine model execution remains blocked.
+- Added a secure one-image Patram smoke-test script and model-access/infrastructure reports; HF CLI authentication remains pending in the user's authorized terminal.
+- Added a disabled-by-default standalone authenticated inference service with lazy model lifecycle, readiness states, image limits and bounded concurrency.
 
 ## Current classification
 

@@ -18,6 +18,9 @@
 - Redis-backed shared rate limiting and global/per-user job admission are implemented with explicit strict and development-fallback modes.
 - OCR now uses a terminable worker boundary with structured timeout/crash/resource-limit handling; real engine validation remains blocked.
 - Patram adapter responses are strictly schema-validated and evidence grounding rejects model-only claims; no genuine Patram inference has been demonstrated.
+- Local Transformers inference is now isolated behind a terminable worker boundary with hard timeout and crash recovery.
+- Prepared secure HF access documentation and `scripts/run_patram_smoke_test.py`; no model weights or credentials were added.
+- Prepared a standalone `inference_service/` with authenticated health/readiness and image inference endpoints; it has not loaded a genuine model on this host.
 - Malformed documents return safe structured errors and failed preprocessing cleans generated artifacts.
 - Evidence and serialized reviews preserve verification/risk metadata.
 - Security regressions and operational controls have focused tests.
@@ -28,7 +31,7 @@
 
 | Area | Result |
 |---|---|
-| Backend tests | 80 passed; 1 deprecation warning |
+| Backend tests | 87 passed; 1 deprecation warning |
 | Compile | Passed |
 | OCR | Integration tested; real engine output not verified on this host |
 | OCR benchmark | 10 synthetic cases generated; 0 executed because no OCR engine was available |
@@ -54,6 +57,7 @@
 7. Real Patram inference is blocked by hardware, memory, credentials and endpoint availability.
 8. Credential lifecycle is application-managed rather than OIDC-backed; self-service recovery and request IP/device audit metadata are absent.
 9. Milestone C remains partial until real OCR output and at least one genuine Patram inference are produced on authorized infrastructure.
+10. The recovery process did not receive `HF_TOKEN`; authenticated Hugging Face access and gated acceptance remain unverified.
 
 ## Files changed in this run
 

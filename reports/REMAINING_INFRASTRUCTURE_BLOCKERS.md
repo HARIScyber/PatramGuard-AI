@@ -1,5 +1,7 @@
 # Remaining Infrastructure Blockers
 
+Current status: [runtime update](RUNTIME_UPDATE.md). The older checkout and missing OCR statements below are historical. A GPU host or approved endpoint remains necessary.
+
 **Date:** 2026-12-24
 
 1. **GPU access decision:** No authorized GPU allocation or endpoint is available. User must identify an institutional/approved host or authorize a provider and maximum spend. No resource has been provisioned.

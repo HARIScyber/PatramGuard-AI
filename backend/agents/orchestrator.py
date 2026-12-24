@@ -18,6 +18,7 @@ from backend.processing.ingestion import ValidationResult
 from backend.processing.errors import DocumentProcessingError, invalid_document
 from backend.risk.thresholds import RiskThresholds
 from backend.schemas.models import ExtractionTask, SecurityStatus
+from backend.verification.ocr_reader import read_image_with_ocr
 
 
 class PatramGuardOrchestrator:
@@ -124,12 +125,45 @@ class PatramGuardOrchestrator:
             }
         )
 
+        extraction_pages = []
+        page_ocr = {}
+        for page in understanding["pages"]:
+            if page.get("text", "").strip() or not page.get("image_path"):
+                extraction_pages.append(page)
+                continue
+            check_deadline()
+            started = time.perf_counter()
+            page_number = page["page_number"]
+            result = read_image_with_ocr(
+                Path(page["image_path"]),
+                self.settings.ocr_engine,
+                timeout_seconds=min(self.settings.ocr_timeout_seconds, max(1, int(deadline - time.monotonic()))),
+                tesseract_command=self.settings.ocr_tesseract_command,
+            )
+            page_ocr[page_number] = result
+            text = result.text if result.available and not result.error and not result.error_code else ""
+            lines = []
+            for line in result.lines if text else []:
+                bbox = None
+                if line.bbox:
+                    bbox = dict(zip(("x1", "y1", "x2", "y2"), line.bbox))
+                    bbox.update(page_width=page["width"], page_height=page["height"])
+                lines.append({"text": line.text, "bbox": bbox})
+            extraction_pages.append({**page, "text": text, "lines": lines})
+            audit_steps.append({
+                "agent": self.understanding_agent.name,
+                "stage": "page_ocr",
+                "status": result.error_code or ("EXECUTED" if text.strip() else "NO_OUTPUT"),
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                "details": f"page={page_number}, engine={result.engine}, lines={len(lines)}",
+            })
+
         # Step 3: Prompt-Injection Scan on Extracted & Hidden PDF Text
         check_deadline()
         t0 = time.perf_counter()
         security = self.security_agent.scan_text_for_injection(
             security,
-            understanding["full_text"],
+            "\n\n".join(page.get("text", "") for page in extraction_pages) if page_ocr else understanding["full_text"],
             understanding["all_hidden_snippets"],
         )
         if security.quarantined:
@@ -174,7 +208,7 @@ class PatramGuardOrchestrator:
         image_paths = [Path(p["preprocessed_path"]) for p in understanding["pages"]]
         extraction = self.extraction_agent.extract(
             image_paths=image_paths,
-            page_texts=understanding["pages"],
+            page_texts=extraction_pages if self.patram_client.adapter.is_mock else understanding["pages"],
             task=task,
             question=question,
             requested_fields=requested_fields,
@@ -200,6 +234,7 @@ class PatramGuardOrchestrator:
             fields=raw_fields,
             pages=understanding["pages"],
             primary_is_mock=bool(extraction["is_mock"]),
+            page_ocr=page_ocr,
         )
         audit_steps.append(
             {

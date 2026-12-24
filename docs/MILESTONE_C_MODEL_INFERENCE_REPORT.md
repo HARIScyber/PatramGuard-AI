@@ -26,6 +26,7 @@ Local BF16 inference is therefore blocked by hardware and authentication. No rea
 - Endpoint readiness verifies that the configured model identifier is advertised by `/v1/models`.
 - Errors expose structured states including `MODEL_UNAVAILABLE`, `MODEL_FAILED`, `INFERENCE_TIMEOUT`, `INVALID_MODEL_RESPONSE` and successful `MODEL_READY` results.
 - The local adapter now uses the official `AutoModelForImageTextToText` interface.
+- Local Transformers generation now runs in `backend/model/patram_worker.py` under a hard parent-process timeout; request files are temporary and cleaned after execution.
 - Model-supplied evidence text is never sufficient by itself for grounding. A value must also be supported by native document text or independently executed OCR; otherwise the field is sent for review.
 - Model confidence below `0.5` forces review rather than automatic acceptance.
 
@@ -42,3 +43,5 @@ No resources were purchased and no paid service was created.
 ## Inference evidence
 
 There is no genuine Patram inference evidence for this milestone. The existing mock/heuristic adapter remains explicitly labelled test-only. Mocked endpoint tests cover failure handling and schema validation only; they are not model validation.
+
+The recovery check also confirmed that `HF_TOKEN` was not available to the Codex process, no GPU was present, and no trusted endpoint was configured. Model download was intentionally not attempted.

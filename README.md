@@ -1,11 +1,11 @@
 # PatramGuard AI
 
-> **Audit note (2026-12-24):** Local verification found 46 pytest tests passing and a successful frontend build, but no GitHub Actions workflow exists in this checkout and real Patram 1.5 inference has not been demonstrated. Current benchmark artifacts are simulated/heuristic results. The prompt-injection quarantine flow now halts before extraction and has a regression test. See [docs/PROJECT_AUDIT_REPORT.md](docs/PROJECT_AUDIT_REPORT.md) for findings and remaining blockers.
+> **Local validation (2026-12-25):** Real CPU OCR was measured on 11 synthetic cases. Patram inference is still blocked. See the [runtime report](reports/RUNTIME_UPDATE.md) for test conditions, limitations and next steps.
 
 **Agentic, Secure, and Self-Verifying Document Intelligence System**  
 Primary Target Model: **BharatGen Patram 1.5 – 7B** (`bharatgenai/Patram1.5-7B`, Apache-2.0)
 
-> **Honest Local Inference Status:** This repository includes real adapters for both local Hugging Face `transformers` (`trust_remote_code=True`) and remote/local `vLLM` OpenAI-compatible serving for `bharatgenai/Patram1.5-7B`. On the development machine used to build this MVP (Intel i7-8700, **no CUDA GPU**, **7.83 GB total RAM** vs **14.45 GiB** safetensors weights, and no `HF_TOKEN` configured for the `gated=auto` repo), the runtime automatically selects the clearly labelled **`mock_test_only:heuristic_extractor`** fallback and displays a persistent warning banner in the UI and API. **Mock inference is never misrepresented as real Patram 1.5 inference.**
+> CPU OCR and Patram are separate. In heuristic mode, the extractor reads native PDF text or OCR output. Test-only fields cannot be automatically accepted. The runtime card reports OCR availability and model blockers; document results show the actual verification source.
 
 ---
 
@@ -28,11 +28,14 @@ Malicious files (active PDF JavaScript, Launch actions, YARA critical hits, hidd
 ### 1. Backend (FastAPI + SQLite)
 ```powershell
 cd "d:\Project A\PatramGuard-AI"
-pip install -r requirements.txt
-Copy-Item .env.example .env
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+# Optional CPU OCR when Tesseract is not installed
+.\.venv\Scripts\python -m pip install -r requirements-ocr.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 # Optional: generate demo documents & PatramGuard-StressBench
 python -m scripts.generate_demo_and_stress_docs
-uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+.\.venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 Health check: `http://127.0.0.1:8000/health`  
 API docs (Swagger): `http://127.0.0.1:8000/docs`
@@ -80,7 +83,7 @@ python -m scripts.secret_scan
 ```
 
 ### Demo Documents (`datasets/demo/`)
-- `clean_invoice.pdf` — Clean GST invoice (demonstrates `ACCEPT` with bounding-box evidence & enhanced crops)
+- `clean_invoice.pdf` — Clean GST invoice with evidence and enhanced crops (review required in test mode)
 - `conflicting_invoice.pdf` — Math mismatch & duplicate total (triggers `SEND_FOR_REVIEW` & human review workflow)
 - `prompt_injection_invoice.pdf` — Visible + hidden white-on-white injection (triggers SecurityAgent alerts & quarantine)
 - `blurred_receipt_scan.png` — Blurred image with no text layer (demonstrates honest `ABSTAIN`)

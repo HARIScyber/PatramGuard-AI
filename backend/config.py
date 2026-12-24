@@ -73,6 +73,7 @@ class Settings(BaseSettings):
     patram_endpoint_url: str = ""
     patram_api_key: str = ""
     patram_timeout_seconds: int = 60
+    patram_local_timeout_seconds: int = 300
     patram_max_new_tokens: int = 1024
     patram_trust_remote_code: bool = True
     hf_token: str = ""
@@ -109,11 +110,19 @@ class Settings(BaseSettings):
 
     @property
     def effective_hf_token(self) -> str:
-        return (
+        configured = (
             self.hf_token
             or os.environ.get("HF_TOKEN", "")
             or os.environ.get("HUGGING_FACE_HUB_TOKEN", "")
         )
+        if configured:
+            return configured
+        try:
+            from huggingface_hub import get_token
+
+            return get_token() or ""
+        except Exception:
+            return ""
 
     def ensure_storage_dirs(self) -> None:
         for sub in ("uploads", "pages", "crops", "quarantine", "preprocessed"):

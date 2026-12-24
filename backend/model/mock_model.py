@@ -25,7 +25,7 @@ MOCK_MODEL_NAME = "heuristic_test_only:pymupdf_regex_extractor"
 
 # Generic document field label patterns for honest real-document heuristic extraction
 FIELD_PATTERNS: List[Tuple[str, str, str, FieldCriticality]] = [
-    ("invoice_number", "invoice_number", r"(?:invoice\s*(?:no|num|number|#)|inv\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
+    ("invoice_number", "invoice_number", r"(?:invoice\s*(?:number|num|no|#)|inv\b\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
     ("invoice_date", "date", r"(?:invoice\s*date|bill\s*date|date\s*of\s*issue|dated|date)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", FieldCriticality.HIGH),
     ("due_date", "date", r"(?:due\s*date|payment\s*due)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})", FieldCriticality.MEDIUM),
     ("vendor_name", "name", r"(?:vendor|supplier|seller|from|company|billed\s*by|merchant)\s*[:\-]\s*([^\n\r]{2,80})", FieldCriticality.MEDIUM),
@@ -39,10 +39,10 @@ FIELD_PATTERNS: List[Tuple[str, str, str, FieldCriticality]] = [
     ("address", "address", r"(?:address|location|registered\s*office)\s*[:\-]\s*([^\n\r]{5,140})", FieldCriticality.LOW),
     ("subtotal", "amount", r"(?:sub\s*total|subtotal|taxable\s*(?:amount|value))\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)", FieldCriticality.HIGH),
     ("tax_amount", "amount", r"(?:tax(?:\s*amount)?|gst(?:\s*amount)?|cgst\s*\+\s*sgst|vat)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)", FieldCriticality.HIGH),
-    ("total_amount", "amount", r"(?:grand\s*total|total\s*amount|amount\s*due|net\s*payable|invoice\s*total|total)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)", FieldCriticality.CRITICAL),
+    ("total_amount", "amount", r"(?<!sub )\b(?:grand\s*total|total\s*amount|amount\s*due|net\s*payable|invoice\s*total|total)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)", FieldCriticality.CRITICAL),
     ("ifsc_code", "ifsc", r"(?:ifsc(?:\s*code)?)\s*[:\-]?\s*([A-Z]{4}0[A-Z0-9]{6})", FieldCriticality.HIGH),
-    ("receipt_number", "id_number", r"(?:receipt\s*(?:no|num|number|#))\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
-    ("certificate_number", "id_number", r"(?:certificate\s*(?:no|num|number|#)|cert\s*no)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
+    ("receipt_number", "id_number", r"(?:receipt\s*(?:number|num|no|#))\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
+    ("certificate_number", "id_number", r"(?:certificate\s*(?:number|num|no|#)|cert\s*no)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
     ("application_id", "id_number", r"(?:application\s*(?:no|id|number))\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})", FieldCriticality.HIGH),
     ("dob", "date", r"(?:date\s*of\s*birth|dob|born)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4})", FieldCriticality.HIGH),
 ]
@@ -126,6 +126,7 @@ def extract_with_mock_heuristic(
         match = re.search(pattern, full_text, flags=re.IGNORECASE)
         if not match:
             if requested_fields and fname in requested_fields:
+                seen.add(fname)
                 fields.append(
                     RawExtractedField(
                         field_name=fname,
@@ -247,6 +248,9 @@ def extract_with_mock_heuristic(
                 )
             )
 
+    if not fields:
+        fields.append(RawExtractedField(field_name="unreadable_document", field_type="text", value=None, model_abstained=True))
+
     return {
         "request_id": str(uuid.uuid4()),
         "model_name": MOCK_MODEL_NAME,
@@ -256,7 +260,7 @@ def extract_with_mock_heuristic(
         "fields": fields,
         "raw_response": (
             f"[TEST-ONLY FALLBACK] Extracted {len([f for f in fields if f.value])} grounded field(s) "
-            f"from document text layer. Not real Patram 1.5 - 7B inference."
+            f"from available document text or OCR. Not real Patram 1.5 - 7B inference."
         ),
         "abstention_detected": any(f.model_abstained for f in fields),
     }

@@ -23,7 +23,7 @@ from backend.verification.independent_reader import (
     extract_field_value_from_text,
     independent_read_field,
 )
-from backend.verification.ocr_reader import detect_ocr_engine, read_image_with_ocr
+from backend.verification.ocr_reader import OCRResult, detect_ocr_engine, read_image_with_ocr
 
 
 class VerificationAgent:
@@ -39,12 +39,21 @@ class VerificationAgent:
         fields: List[RawExtractedField],
         pages: List[Dict[str, Any]],
         primary_is_mock: bool = True,
+        page_ocr: Dict[int, OCRResult] | None = None,
     ) -> List[VerificationOutcome]:
         cross_errors_map = validate_cross_fields(fields)
         page_img_map = {int(p["page_number"]): Path(p["image_path"]) for p in pages}
         crops_dir = self.settings.storage_path / "crops"
         ocr_status = detect_ocr_engine(self.settings.ocr_engine, self.settings.ocr_tesseract_command)
         ocr_engine_label = f"{ocr_status.engine}:{ocr_status.version}"
+        page_ocr = dict(page_ocr or {})
+        scan_pages = set(page_ocr)
+        evidence_pages = [
+            {**page, "text": result.text}
+            if (result := page_ocr.get(page["page_number"])) and result.available and not result.error and not result.error_code
+            else page
+            for page in pages
+        ]
 
         outcomes: List[VerificationOutcome] = []
         for idx, field in enumerate(fields):
@@ -65,19 +74,17 @@ class VerificationAgent:
             ind_agree = similarity_ratio(field.value, ind_val) if (field.value and ind_val) else 0.0
             limitation = (
                 "Primary and independent readers share the PyMuPDF text layer in test-only heuristic mode; correlated errors are possible."
-                if shared_model
+                if shared_model and ind_method == "pymupdf_native_text_shared"
                 else None
             )
-            if limitation:
-                notes.append(f"Limitation: {limitation}")
 
             # 4. Evidence grounding
-            ev_grounded, ev_overlap, ev_notes = check_evidence_grounding(field, pages)
+            ev_grounded, ev_overlap, ev_notes = check_evidence_grounding(field, evidence_pages)
             notes.extend(ev_notes)
 
             # 5. Confusable characters & multi-page contradictions
             conf_flag, conf_details = detect_confusable_characters(field)
-            contra_flag, contra_details = detect_document_contradictions(field, pages)
+            contra_flag, contra_details = detect_document_contradictions(field, evidence_pages)
 
             # 6. Crop-based spatial re-reading
             crop_path = crops_dir / f"{document_id}_p{field.page_number}_{idx}_{field.field_name}.png"
@@ -93,18 +100,21 @@ class VerificationAgent:
             # 7. Actual independent OCR execution. OCR metadata is kept
             # separate from the native text reader so agreement is never
             # overstated when both paths share a PDF text layer.
-            ocr_source_path = crop_res.get("crop_image_path") or page_img_map.get(field.page_number)
-            ocr_source_kind = "field_crop" if crop_res.get("crop_image_path") else "page_image"
-            ocr_result = (
-                read_image_with_ocr(
+            from_scan = field.page_number in scan_pages
+            ocr_result = page_ocr.get(field.page_number)
+            use_page = from_scan or ocr_status.engine == "rapidocr_onnxruntime"
+            crop_source = None if use_page else crop_res.get("crop_image_path")
+            ocr_source_path = crop_source or page_img_map.get(field.page_number)
+            ocr_source_kind = "field_crop" if crop_source else "page_image"
+            if ocr_result is None and ocr_source_path:
+                ocr_result = read_image_with_ocr(
                     Path(ocr_source_path),
                     self.settings.ocr_engine,
                     timeout_seconds=self.settings.ocr_timeout_seconds,
                     tesseract_command=self.settings.ocr_tesseract_command,
                 )
-                if ocr_source_path
-                else None
-            )
+                if not crop_source:
+                    page_ocr[field.page_number] = ocr_result
             ocr_value = None
             ocr_agreement = None
             ocr_status_code = "NO_SOURCE"
@@ -120,7 +130,7 @@ class VerificationAgent:
                 ocr_text = ocr_result.text[:20000]
                 if not ocr_result.available:
                     ocr_status_code = "UNAVAILABLE"
-                elif ocr_result.error:
+                elif ocr_result.error or ocr_result.error_code:
                     ocr_status_code = "FAILED"
                 else:
                     ocr_executed = True
@@ -140,7 +150,7 @@ class VerificationAgent:
                 elif ocr_status_code == "NO_OUTPUT":
                     notes.append("Independent OCR executed but returned no text.")
 
-                if ocr_result.text.strip() and not ev_grounded:
+                if ocr_executed and ocr_result.text.strip() and not ev_grounded:
                     ev_grounded, ev_overlap, ocr_evidence_notes = check_evidence_grounding(
                         field,
                         pages,
@@ -156,8 +166,12 @@ class VerificationAgent:
             if ocr_executed and ocr_value is not None:
                 selected_value = ocr_value
                 selected_method = f"ocr:{ocr_result.engine}"
-                selected_shared_model = False
+                selected_shared_model = primary_is_mock and from_scan
                 selected_agreement = ocr_agreement or 0.0
+                if selected_shared_model:
+                    limitation = "Heuristic extraction and verification share the same page OCR."
+            if selected_shared_model and limitation:
+                notes.append(f"Limitation: {limitation}")
 
             outcomes.append(
                 VerificationOutcome(
@@ -166,7 +180,7 @@ class VerificationAgent:
                     native_reader_value=ind_val,
                     native_reader_method=ind_method,
                     native_reader_agreement=native_agreement,
-                    verifier_model_id="deterministic:pymupdf_regex_v1",
+                    verifier_model_id=selected_method if selected_method.startswith("ocr:") else "deterministic:pymupdf_regex_v1",
                     verifier_model_revision="local",
                     ocr_engine=(
                         f"{ocr_result.engine}:{ocr_result.version}"
@@ -184,15 +198,16 @@ class VerificationAgent:
                     ocr_error_code=ocr_error_code,
                     ocr_source=ocr_source_kind if ocr_result is not None else None,
                     ocr_source_page=field.page_number if ocr_result is not None else None,
-                    ocr_source_crop_path=str(crop_res.get("crop_image_path")) if crop_res.get("crop_image_path") else None,
+                    ocr_source_crop_path=str(crop_source) if crop_source else None,
                     ocr_unavailable_policy=self.settings.ocr_unavailable_policy,
                     evidence_source=(
+                        "page_ocr" if from_scan and ocr_executed else
                         "pdf_text_spatial_clip_and_ocr"
                         if ocr_executed and document_path.suffix.lower() == ".pdf"
                         else ("raster_image_and_ocr" if ocr_executed else "pdf_text_and_spatial_clip" if document_path.suffix.lower() == ".pdf" else "raster_image_no_ocr")
                     ),
                     shared_model=selected_shared_model,
-                    correlated_error_limitation=None if ocr_executed else limitation,
+                    correlated_error_limitation=limitation if selected_shared_model else None,
                     independent_agreement=selected_agreement,
                     crop_value=crop_res.get("crop_value"),
                     crop_agreement=crop_res.get("crop_agreement"),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 import sys
 import tempfile
 import time
@@ -65,6 +66,8 @@ def _render_case(case: Dict[str, Any], output_dir: Path) -> List[Path]:
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
     font_path = _font_path()
+    if case["category"] == "multilingual_code_mixed" and Path("C:/Windows/Fonts/Nirmala.ttf").exists():
+        font_path = Path("C:/Windows/Fonts/Nirmala.ttf")
     font = ImageFont.truetype(str(font_path), 42) if font_path else ImageFont.load_default()
     paths: List[Path] = []
     page_texts = case.get("pages") or [case["text"]]
@@ -106,6 +109,20 @@ def _render_case(case: Dict[str, Any], output_dir: Path) -> List[Path]:
         path = output_dir / f"{case['id']}_p{page_index}.png"
         image.save(path)
         paths.append(path)
+    if case["category"] == "multi_page":
+        import pymupdf
+        from backend.processing.pdf_processor import extract_pdf_pages
+
+        pdf_path = output_dir / f"{case['id']}.pdf"
+        with pymupdf.open() as document:
+            for path in paths:
+                page = document.new_page(width=864, height=336)
+                page.insert_image(page.rect, filename=str(path))
+            document.save(pdf_path)
+        rendered = extract_pdf_pages(pdf_path, output_dir / "rendered", case["id"])
+        if len(rendered.pages) != len(paths) or any(page.text.strip() for page in rendered.pages):
+            raise ValueError("Expected a complete image-only PDF fixture")
+        return [page.image_path for page in rendered.pages]
     return paths
 
 
@@ -115,7 +132,12 @@ def _measure_case(case: Dict[str, Any], image_paths: List[Path], engine: str, ti
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
     combined_text = "\n".join(result.text for result in results if result.text)
     expected = case["text"]
-    executed = all(result.available and not result.error and result.text.strip() for result in results)
+    errors = [
+        result.error_code or ("OCR_UNAVAILABLE" if not result.available else "OCR_FAILURE" if result.error else "NO_OUTPUT")
+        for result in results if not result.available or result.error_code or result.error or not result.text.strip()
+    ]
+    executed = bool(results) and not errors
+    lines = [line for result in results for line in result.lines]
     field_results = {}
     for field_name, expected_value in case.get("fields", {}).items():
         actual_value = extract_field_value_from_text(field_name, combined_text)
@@ -127,7 +149,10 @@ def _measure_case(case: Dict[str, Any], image_paths: List[Path], engine: str, ti
     return {
         "id": case["id"],
         "category": case["category"],
-        "status": "EXECUTED" if executed else (results[0].error_code if results else "OCR_FAILURE"),
+        "status": "EXECUTED" if executed else (errors[0] if errors else "OCR_FAILURE"),
+        "pages": len(results),
+        "boxes": sum(line.bbox is not None for line in lines),
+        "confidence": [line.confidence for line in lines if line.confidence is not None],
         "engine": results[0].engine if results else "none",
         "version": results[0].version if results else "n/a",
         "cer": _cer(expected, combined_text) if executed else None,
@@ -135,7 +160,7 @@ def _measure_case(case: Dict[str, Any], image_paths: List[Path], engine: str, ti
         "field_results": field_results,
         "latency_ms": elapsed_ms,
         "peak_memory_mb": None,
-        "errors": [result.error_code for result in results if result.error_code],
+        "errors": errors,
     }
 
 
@@ -152,8 +177,16 @@ def main() -> int:
         cases = []
         for case in manifest["cases"]:
             cases.append(_measure_case(case, _render_case(case, artifact_dir), args.engine, args.timeout))
+        invalid = artifact_dir / "invalid.png"
+        invalid.write_bytes(b"invalid synthetic file")
+        invalid_code = read_image_with_ocr(invalid, args.engine, timeout_seconds=args.timeout).error_code
     executed = [case for case in cases if case["status"] == "EXECUTED"]
+    scores = [score for case in executed for score in case["confidence"]]
     summary = {
+        "malformed_image": invalid_code,
+        "confidence": {
+            "count": len(scores), "min": min(scores), "median": statistics.median(scores), "max": max(scores),
+        } if scores else None,
         "measured": bool(executed),
         "case_count": len(cases),
         "executed_count": len(executed),
@@ -176,7 +209,7 @@ def main() -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
-    return 0
+    return 0 if executed and len(executed) == len(cases) and invalid_code == "OCR_INVALID_IMAGE" else 2
 
 
 if __name__ == "__main__":

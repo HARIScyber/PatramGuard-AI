@@ -211,8 +211,11 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
                         </td>
                         <td className="small">
                           <div>
-                            <span className="muted">Indep:</span>{" "}
+                            <span className="muted">{f.verification.shared_model ? "Agreement:" : "Independent:"}</span>{" "}
                             <span className="mono">{(f.verification.independent_agreement * 100).toFixed(0)}%</span>
+                            {f.verification.ocr_execution_status && (
+                              <div className="muted" title={f.verification.ocr_engine}>OCR: {f.verification.ocr_execution_status}</div>
+                            )}
                             {f.verification.shared_model && (
                               <span className="badge badge-muted" style={{ marginLeft: 5 }}>
                                 shared

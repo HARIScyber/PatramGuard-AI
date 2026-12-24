@@ -23,6 +23,8 @@ def digest(data: bytes) -> str:
 def main() -> int:
     allow_roots = ["backend", "evaluation", "tests", "security_rules", "datasets/demo", "datasets/ocr_benchmark", "colab", "reports"]
     allow_files = [".env.example", "requirements.txt", "README.md", "scripts/verify_real_patram.py", "scripts/benchmark_ocr.py", "scripts/secret_scan.py", "scripts/run_patram_gpu_validation.py"]
+    allow_roots.append("inference_service")
+    allow_files.append("requirements-ocr.txt")
     chosen: set[Path] = set()
     for rel in allow_files:
         p = ROOT / rel
@@ -36,6 +38,8 @@ def main() -> int:
             if not p.is_file():
                 continue
             rp = p.relative_to(ROOT)
+            if rel == "inference_service" and p.suffix != ".py" and p.name != "requirements-gpu.txt":
+                continue
             if any(part in DENY_PARTS for part in rp.parts) or p.name in DENY_NAMES:
                 continue
             if rel == "colab" and ("artifacts" in rp.parts or rp.name == "patramguard_colab_gpu.ipynb"):

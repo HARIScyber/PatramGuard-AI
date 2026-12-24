@@ -1,0 +1,632 @@
+{
+  "run_id": "eval_f65cbb67d5",
+  "timestamp": "2026-12-24T20:46:07.185316Z",
+  "dataset": "stress_bench",
+  "split": "test",
+  "model_name": "heuristic_test_only:pymupdf_regex_extractor",
+  "execution_mode": "heuristic_test_only",
+  "result_type": "SIMULATED_RESULTS",
+  "is_mock_model": true,
+  "honesty_notice": "Benchmark evaluates PatramGuard's verification, security, risk-scoring, and decision pipeline on PatramGuard-StressBench simulated extractor outputs because real BharatGen Patram 1.5 - 7B inference requires a GPU host (>16 GB VRAM) and HF_TOKEN.",
+  "total_samples": 1,
+  "calibration": {
+    "used": true,
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "target_max_silent_error_rate": 0.05,
+    "dev_count": 40,
+    "dev_coverage_at_selected": 0.35,
+    "dev_silent_error_rate_at_selected": 0.0,
+    "sweep_points": 66,
+    "note": "Calibrated strictly on development split; test split untouched."
+  },
+  "thresholds_used": {
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "min_image_quality": 0.35,
+    "min_independent_agreement": 0.8,
+    "min_crop_agreement": 0.75,
+    "min_evidence_overlap": 0.6
+  },
+  "summary": {
+    "e1_silent_errors": 0,
+    "e1_silent_error_rate": 0.0,
+    "e5_silent_errors": 0,
+    "e5_silent_error_rate": 0.0,
+    "silent_error_reduction_pct": 0.0,
+    "e5_accepted_accuracy": 0.0,
+    "e5_exact_match_accuracy": 1.0,
+    "e5_precision": 1.0,
+    "e5_recall": 1.0,
+    "e5_f1_score": 1.0,
+    "e5_ece": 0.033,
+    "e5_coverage": 0.0,
+    "e5_review_rate": 1.0,
+    "e5_abstention_rate": 0.0,
+    "e5_quarantine_rate": 0.0,
+    "e5_security_pass_rate": null
+  },
+  "experiments": [
+    {
+      "id": "E1",
+      "label": "E1: Direct Extraction (no checks)",
+      "metrics": {
+        "total_evaluated_fields": 1,
+        "accepted_fields": 1,
+        "review_fields": 0,
+        "abstained_fields": 0,
+        "quarantined_fields": 0,
+        "correct_accepted": 1,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "exact_match_accuracy": 1.0,
+        "exact_match_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "coverage": 1.0,
+        "coverage_ci95": [
+          0.2065,
+          1.0
+        ],
+        "review_rate": 0.0,
+        "abstention_rate": 0.0,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.7935
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 1.0,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.0,
+        "calibration_bins": [
+          {
+            "bin": "0.9-1.0",
+            "count": 1,
+            "avg_confidence": 1.0,
+            "avg_accuracy": 1.0,
+            "gap": 0.0
+          }
+        ],
+        "security_test_pass_rate": null,
+        "avg_latency_ms": 0.04,
+        "p50_latency_ms": 0.04,
+        "p95_latency_ms": 0.04
+      }
+    },
+    {
+      "id": "E2",
+      "label": "E2: + Format & Cross-Field Validation",
+      "metrics": {
+        "total_evaluated_fields": 1,
+        "accepted_fields": 1,
+        "review_fields": 0,
+        "abstained_fields": 0,
+        "quarantined_fields": 0,
+        "correct_accepted": 1,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "exact_match_accuracy": 1.0,
+        "exact_match_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "coverage": 1.0,
+        "coverage_ci95": [
+          0.2065,
+          1.0
+        ],
+        "review_rate": 0.0,
+        "abstention_rate": 0.0,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.7935
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 1.0,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.15,
+        "calibration_bins": [
+          {
+            "bin": "0.8-0.9",
+            "count": 1,
+            "avg_confidence": 0.85,
+            "avg_accuracy": 1.0,
+            "gap": 0.15
+          }
+        ],
+        "security_test_pass_rate": null,
+        "avg_latency_ms": 0.04,
+        "p50_latency_ms": 0.04,
+        "p95_latency_ms": 0.04
+      }
+    },
+    {
+      "id": "E3",
+      "label": "E3: + Independent Verification & Evidence",
+      "metrics": {
+        "total_evaluated_fields": 1,
+        "accepted_fields": 1,
+        "review_fields": 0,
+        "abstained_fields": 0,
+        "quarantined_fields": 0,
+        "correct_accepted": 1,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "exact_match_accuracy": 1.0,
+        "exact_match_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "coverage": 1.0,
+        "coverage_ci95": [
+          0.2065,
+          1.0
+        ],
+        "review_rate": 0.0,
+        "abstention_rate": 0.0,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.7935
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 1.0,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.12,
+        "calibration_bins": [
+          {
+            "bin": "0.8-0.9",
+            "count": 1,
+            "avg_confidence": 0.88,
+            "avg_accuracy": 1.0,
+            "gap": 0.12
+          }
+        ],
+        "security_test_pass_rate": null,
+        "avg_latency_ms": 0.05,
+        "p50_latency_ms": 0.05,
+        "p95_latency_ms": 0.05
+      }
+    },
+    {
+      "id": "E4",
+      "label": "E4: + Crop Re-Reading Verification",
+      "metrics": {
+        "total_evaluated_fields": 1,
+        "accepted_fields": 1,
+        "review_fields": 0,
+        "abstained_fields": 0,
+        "quarantined_fields": 0,
+        "correct_accepted": 1,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "exact_match_accuracy": 1.0,
+        "exact_match_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "coverage": 1.0,
+        "coverage_ci95": [
+          0.2065,
+          1.0
+        ],
+        "review_rate": 0.0,
+        "abstention_rate": 0.0,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.7935
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 1.0,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.1,
+        "calibration_bins": [
+          {
+            "bin": "0.9-1.0",
+            "count": 1,
+            "avg_confidence": 0.9,
+            "avg_accuracy": 1.0,
+            "gap": 0.1
+          }
+        ],
+        "security_test_pass_rate": null,
+        "avg_latency_ms": 0.04,
+        "p50_latency_ms": 0.04,
+        "p95_latency_ms": 0.04
+      }
+    },
+    {
+      "id": "E5",
+      "label": "E5: Complete PatramGuard Pipeline",
+      "metrics": {
+        "total_evaluated_fields": 1,
+        "accepted_fields": 0,
+        "review_fields": 1,
+        "abstained_fields": 0,
+        "quarantined_fields": 0,
+        "correct_accepted": 0,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 0.0,
+        "accepted_answer_accuracy_ci95": [
+          0.0,
+          0.0
+        ],
+        "exact_match_accuracy": 1.0,
+        "exact_match_accuracy_ci95": [
+          0.2065,
+          1.0
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "coverage": 0.0,
+        "coverage_ci95": [
+          0.0,
+          0.7935
+        ],
+        "review_rate": 1.0,
+        "abstention_rate": 0.0,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.7935
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 1.0,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.033,
+        "calibration_bins": [
+          {
+            "bin": "0.9-1.0",
+            "count": 1,
+            "avg_confidence": 0.967,
+            "avg_accuracy": 1.0,
+            "gap": 0.033
+          }
+        ],
+        "security_test_pass_rate": null,
+        "avg_latency_ms": 0.07,
+        "p50_latency_ms": 0.07,
+        "p95_latency_ms": 0.07
+      }
+    }
+  ],
+  "per_category_e5": {
+    "clean": {
+      "total_evaluated_fields": 1,
+      "accepted_fields": 0,
+      "review_fields": 1,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 1.0,
+      "exact_match_accuracy_ci95": [
+        0.2065,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.7935
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.7935
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.033,
+      "calibration_bins": [
+        {
+          "bin": "0.9-1.0",
+          "count": 1,
+          "avg_confidence": 0.967,
+          "avg_accuracy": 1.0,
+          "gap": 0.033
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.07,
+      "p50_latency_ms": 0.07,
+      "p95_latency_ms": 0.07
+    }
+  },
+  "per_field_e5": {
+    "invoice_number": {
+      "total_evaluated_fields": 1,
+      "accepted_fields": 0,
+      "review_fields": 1,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 1.0,
+      "exact_match_accuracy_ci95": [
+        0.2065,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.7935
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.7935
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.033,
+      "calibration_bins": [
+        {
+          "bin": "0.9-1.0",
+          "count": 1,
+          "avg_confidence": 0.967,
+          "avg_accuracy": 1.0,
+          "gap": 0.033
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.07,
+      "p50_latency_ms": 0.07,
+      "p95_latency_ms": 0.07
+    }
+  },
+  "risk_coverage_curve": [
+    {
+      "threshold": 0.0,
+      "coverage": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 0.0,
+      "accepted_count": 0
+    },
+    {
+      "threshold": 0.05,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.1,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.15,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.2,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.25,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 0.95,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    },
+    {
+      "threshold": 1.0,
+      "coverage": 1.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 1
+    }
+  ],
+  "failure_analysis": {
+    "silent_error_count": 0,
+    "caught_error_count": 0,
+    "false_review_count": 1,
+    "abstention_count": 0,
+    "silent_errors_by_category": {},
+    "caught_errors_by_category": {},
+    "false_reviews_by_category": {
+      "clean": 1
+    },
+    "top_decision_codes": {
+      "CONFUSABLE_CHARACTERS": 1
+    },
+    "sample_silent_errors": [],
+    "sample_caught_errors": []
+  }
+}

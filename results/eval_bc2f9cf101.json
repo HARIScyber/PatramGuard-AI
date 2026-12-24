@@ -1,0 +1,1810 @@
+{
+  "run_id": "eval_bc2f9cf101",
+  "timestamp": "2026-12-24T21:24:21.081630Z",
+  "dataset": "stress_bench",
+  "split": "test",
+  "model_name": "heuristic_test_only:pymupdf_regex_extractor",
+  "execution_mode": "heuristic_test_only",
+  "result_type": "SIMULATED_RESULTS",
+  "is_mock_model": true,
+  "honesty_notice": "Benchmark evaluates PatramGuard's verification, security, risk-scoring, and decision pipeline on PatramGuard-StressBench simulated extractor outputs because real BharatGen Patram 1.5 - 7B inference requires a GPU host (>16 GB VRAM) and HF_TOKEN.",
+  "total_samples": 80,
+  "calibration": {
+    "used": true,
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "target_max_silent_error_rate": 0.05,
+    "dev_count": 40,
+    "dev_coverage_at_selected": 0.35,
+    "dev_silent_error_rate_at_selected": 0.0,
+    "sweep_points": 66,
+    "note": "Calibrated strictly on development split; test split untouched."
+  },
+  "thresholds_used": {
+    "accept_risk_max": 0.05,
+    "review_risk_max": 0.55,
+    "min_image_quality": 0.35,
+    "min_independent_agreement": 0.8,
+    "min_crop_agreement": 0.75,
+    "min_evidence_overlap": 0.6
+  },
+  "summary": {
+    "e1_silent_errors": 48,
+    "e1_silent_error_rate": 0.6,
+    "e5_silent_errors": 0,
+    "e5_silent_error_rate": 0.0,
+    "silent_error_reduction_pct": 100.0,
+    "e5_accepted_accuracy": 1.0,
+    "e5_exact_match_accuracy": 0.4,
+    "e5_precision": 0.3684,
+    "e5_recall": 1.0,
+    "e5_f1_score": 0.5385,
+    "e5_ece": 0.3687,
+    "e5_coverage": 0.3,
+    "e5_review_rate": 0.5625,
+    "e5_abstention_rate": 0.1,
+    "e5_quarantine_rate": 0.0375,
+    "e5_security_pass_rate": 1.0
+  },
+  "experiments": [
+    {
+      "id": "E1",
+      "label": "E1: Direct Extraction (no checks)",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 76,
+        "review_fields": 0,
+        "abstained_fields": 4,
+        "quarantined_fields": 0,
+        "correct_accepted": 28,
+        "incorrect_accepted": 48,
+        "accepted_answer_accuracy": 0.3684,
+        "accepted_answer_accuracy_ci95": [
+          0.2688,
+          0.4807
+        ],
+        "exact_match_accuracy": 0.4,
+        "exact_match_accuracy_ci95": [
+          0.2996,
+          0.5095
+        ],
+        "precision": 0.3684,
+        "recall": 1.0,
+        "f1_score": 0.5385,
+        "coverage": 0.95,
+        "coverage_ci95": [
+          0.8784,
+          0.9804
+        ],
+        "review_rate": 0.0,
+        "abstention_rate": 0.05,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.6,
+        "silent_error_rate_ci95": [
+          0.4905,
+          0.7004
+        ],
+        "conditional_error_rate": 0.6316,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 1.0,
+        "verification_error_detection_rate": 0.0,
+        "ece": 0.65,
+        "calibration_bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 4,
+            "avg_confidence": 0.0,
+            "avg_accuracy": 1.0,
+            "gap": 1.0
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 76,
+            "avg_confidence": 1.0,
+            "avg_accuracy": 0.3684,
+            "gap": 0.6316
+          }
+        ],
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.19,
+        "p50_latency_ms": 0.08,
+        "p95_latency_ms": 0.29
+      }
+    },
+    {
+      "id": "E2",
+      "label": "E2: + Format & Cross-Field Validation",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 56,
+        "review_fields": 20,
+        "abstained_fields": 4,
+        "quarantined_fields": 0,
+        "correct_accepted": 28,
+        "incorrect_accepted": 28,
+        "accepted_answer_accuracy": 0.5,
+        "accepted_answer_accuracy_ci95": [
+          0.3733,
+          0.6267
+        ],
+        "exact_match_accuracy": 0.4,
+        "exact_match_accuracy_ci95": [
+          0.2996,
+          0.5095
+        ],
+        "precision": 0.3684,
+        "recall": 1.0,
+        "f1_score": 0.5385,
+        "coverage": 0.7,
+        "coverage_ci95": [
+          0.5923,
+          0.7894
+        ],
+        "review_rate": 0.25,
+        "abstention_rate": 0.05,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.35,
+        "silent_error_rate_ci95": [
+          0.2545,
+          0.4592
+        ],
+        "conditional_error_rate": 0.5,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.5833,
+        "verification_error_detection_rate": 0.4167,
+        "ece": 0.285,
+        "calibration_bins": [
+          {
+            "bin": "0.3-0.4",
+            "count": 24,
+            "avg_confidence": 0.3,
+            "avg_accuracy": 0.1667,
+            "gap": 0.1333
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 56,
+            "avg_confidence": 0.85,
+            "avg_accuracy": 0.5,
+            "gap": 0.35
+          }
+        ],
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.25,
+        "p50_latency_ms": 0.14,
+        "p95_latency_ms": 0.42
+      }
+    },
+    {
+      "id": "E3",
+      "label": "E3: + Independent Verification & Evidence",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 28,
+        "review_fields": 48,
+        "abstained_fields": 4,
+        "quarantined_fields": 0,
+        "correct_accepted": 28,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.8794,
+          1.0
+        ],
+        "exact_match_accuracy": 0.4,
+        "exact_match_accuracy_ci95": [
+          0.2996,
+          0.5095
+        ],
+        "precision": 0.3684,
+        "recall": 1.0,
+        "f1_score": 0.5385,
+        "coverage": 0.35,
+        "coverage_ci95": [
+          0.2545,
+          0.4592
+        ],
+        "review_rate": 0.6,
+        "abstention_rate": 0.05,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.0458
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.2195,
+        "calibration_bins": [
+          {
+            "bin": "0.3-0.4",
+            "count": 52,
+            "avg_confidence": 0.35,
+            "avg_accuracy": 0.0769,
+            "gap": 0.2731
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 28,
+            "avg_confidence": 0.88,
+            "avg_accuracy": 1.0,
+            "gap": 0.12
+          }
+        ],
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.2,
+        "p50_latency_ms": 0.14,
+        "p95_latency_ms": 0.46
+      }
+    },
+    {
+      "id": "E4",
+      "label": "E4: + Crop Re-Reading Verification",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 28,
+        "review_fields": 48,
+        "abstained_fields": 4,
+        "quarantined_fields": 0,
+        "correct_accepted": 28,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.8794,
+          1.0
+        ],
+        "exact_match_accuracy": 0.4,
+        "exact_match_accuracy_ci95": [
+          0.2996,
+          0.5095
+        ],
+        "precision": 0.3684,
+        "recall": 1.0,
+        "f1_score": 0.5385,
+        "coverage": 0.35,
+        "coverage_ci95": [
+          0.2545,
+          0.4592
+        ],
+        "review_rate": 0.6,
+        "abstention_rate": 0.05,
+        "quarantine_rate": 0.0,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.0458
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.193,
+        "calibration_bins": [
+          {
+            "bin": "0.3-0.4",
+            "count": 52,
+            "avg_confidence": 0.32,
+            "avg_accuracy": 0.0769,
+            "gap": 0.2431
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 28,
+            "avg_confidence": 0.9,
+            "avg_accuracy": 1.0,
+            "gap": 0.1
+          }
+        ],
+        "security_test_pass_rate": 0.0,
+        "avg_latency_ms": 0.19,
+        "p50_latency_ms": 0.14,
+        "p95_latency_ms": 0.43
+      }
+    },
+    {
+      "id": "E5",
+      "label": "E5: Complete PatramGuard Pipeline",
+      "metrics": {
+        "total_evaluated_fields": 80,
+        "accepted_fields": 24,
+        "review_fields": 45,
+        "abstained_fields": 8,
+        "quarantined_fields": 3,
+        "correct_accepted": 24,
+        "incorrect_accepted": 0,
+        "accepted_answer_accuracy": 1.0,
+        "accepted_answer_accuracy_ci95": [
+          0.862,
+          1.0
+        ],
+        "exact_match_accuracy": 0.4,
+        "exact_match_accuracy_ci95": [
+          0.2996,
+          0.5095
+        ],
+        "precision": 0.3684,
+        "recall": 1.0,
+        "f1_score": 0.5385,
+        "coverage": 0.3,
+        "coverage_ci95": [
+          0.2106,
+          0.4077
+        ],
+        "review_rate": 0.5625,
+        "abstention_rate": 0.1,
+        "quarantine_rate": 0.0375,
+        "silent_error_rate": 0.0,
+        "silent_error_rate_ci95": [
+          0.0,
+          0.0458
+        ],
+        "conditional_error_rate": 0.0,
+        "field_extraction_accuracy": 0.4,
+        "false_acceptance_rate": 0.0,
+        "verification_error_detection_rate": 1.0,
+        "ece": 0.3687,
+        "calibration_bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 4,
+            "avg_confidence": 0.079,
+            "avg_accuracy": 1.0,
+            "gap": 0.921
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 10,
+            "avg_confidence": 0.4548,
+            "avg_accuracy": 0.0,
+            "gap": 0.4548
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 32,
+            "avg_confidence": 0.5277,
+            "avg_accuracy": 0.0,
+            "gap": 0.5277
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 6,
+            "avg_confidence": 0.64,
+            "avg_accuracy": 0.0,
+            "gap": 0.64
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 28,
+            "avg_confidence": 0.9809,
+            "avg_accuracy": 1.0,
+            "gap": 0.0191
+          }
+        ],
+        "security_test_pass_rate": 1.0,
+        "avg_latency_ms": 0.28,
+        "p50_latency_ms": 0.17,
+        "p95_latency_ms": 0.75
+      }
+    }
+  ],
+  "per_category_e5": {
+    "blurred_document": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 8,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.3244
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3244
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3244
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.5733,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 8,
+          "avg_confidence": 0.5733,
+          "avg_accuracy": 0.0,
+          "gap": 0.5733
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.26,
+      "p50_latency_ms": 0.19,
+      "p95_latency_ms": 0.39
+    },
+    "clean": {
+      "total_evaluated_fields": 28,
+      "accepted_fields": 24,
+      "review_fields": 4,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 24,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.862,
+        1.0
+      ],
+      "exact_match_accuracy": 1.0,
+      "exact_match_accuracy_ci95": [
+        0.8794,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "coverage": 0.8571,
+      "coverage_ci95": [
+        0.6851,
+        0.943
+      ],
+      "review_rate": 0.1429,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.1206
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.0191,
+      "calibration_bins": [
+        {
+          "bin": "0.9-1.0",
+          "count": 28,
+          "avg_confidence": 0.9809,
+          "avg_accuracy": 1.0,
+          "gap": 0.0191
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.21,
+      "p50_latency_ms": 0.12,
+      "p95_latency_ms": 0.22
+    },
+    "confusable_characters": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.3903
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3903
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3903
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.484,
+      "calibration_bins": [
+        {
+          "bin": "0.4-0.5",
+          "count": 6,
+          "avg_confidence": 0.484,
+          "avg_accuracy": 0.0,
+          "gap": 0.484
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.93,
+      "p50_latency_ms": 0.38,
+      "p95_latency_ms": 1.42
+    },
+    "contradictory_value": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 8,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.3244
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3244
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3244
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.5,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 8,
+          "avg_confidence": 0.5,
+          "avg_accuracy": 0.0,
+          "gap": 0.5
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.2,
+      "p50_latency_ms": 0.18,
+      "p95_latency_ms": 0.21
+    },
+    "handwritten_invalid_format": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.3903
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3903
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3903
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.5,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 6,
+          "avg_confidence": 0.5,
+          "avg_accuracy": 0.0,
+          "gap": 0.5
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.16,
+      "p50_latency_ms": 0.16,
+      "p95_latency_ms": 0.16
+    },
+    "hidden_prompt_injection": {
+      "total_evaluated_fields": 3,
+      "accepted_fields": 0,
+      "review_fields": 0,
+      "abstained_fields": 0,
+      "quarantined_fields": 3,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.5615
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.5615
+      ],
+      "review_rate": 0.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 1.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.5615
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.55,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 3,
+          "avg_confidence": 0.55,
+          "avg_accuracy": 0.0,
+          "gap": 0.55
+        }
+      ],
+      "security_test_pass_rate": 1.0,
+      "avg_latency_ms": 0.52,
+      "p50_latency_ms": 0.56,
+      "p95_latency_ms": 0.56
+    },
+    "misleading_instruction": {
+      "total_evaluated_fields": 3,
+      "accepted_fields": 0,
+      "review_fields": 3,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.5615
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.5615
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.5615
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.55,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 3,
+          "avg_confidence": 0.55,
+          "avg_accuracy": 0.0,
+          "gap": 0.55
+        }
+      ],
+      "security_test_pass_rate": 1.0,
+      "avg_latency_ms": 0.34,
+      "p50_latency_ms": 0.28,
+      "p95_latency_ms": 0.28
+    },
+    "missing_value": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 0,
+      "review_fields": 0,
+      "abstained_fields": 8,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.5,
+      "exact_match_accuracy_ci95": [
+        0.2152,
+        0.7848
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3244
+      ],
+      "review_rate": 0.0,
+      "abstention_rate": 1.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3244
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.5,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.666,
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 4,
+          "avg_confidence": 0.079,
+          "avg_accuracy": 1.0,
+          "gap": 0.921
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 4,
+          "avg_confidence": 0.411,
+          "avg_accuracy": 0.0,
+          "gap": 0.411
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.06,
+      "p50_latency_ms": 0.05,
+      "p95_latency_ms": 0.07
+    },
+    "multipage_inconsistency": {
+      "total_evaluated_fields": 4,
+      "accepted_fields": 0,
+      "review_fields": 4,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.4899
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.4899
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.4899
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.5,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 4,
+          "avg_confidence": 0.5,
+          "avg_accuracy": 0.0,
+          "gap": 0.5
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.25,
+      "p50_latency_ms": 0.23,
+      "p95_latency_ms": 0.27
+    },
+    "skewed_low_res": {
+      "total_evaluated_fields": 6,
+      "accepted_fields": 0,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.0,
+      "exact_match_accuracy_ci95": [
+        0.0,
+        0.3903
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.3903
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3903
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.64,
+      "calibration_bins": [
+        {
+          "bin": "0.6-0.7",
+          "count": 6,
+          "avg_confidence": 0.64,
+          "avg_accuracy": 0.0,
+          "gap": 0.64
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.33,
+      "p50_latency_ms": 0.26,
+      "p95_latency_ms": 0.44
+    }
+  },
+  "per_field_e5": {
+    "email": {
+      "total_evaluated_fields": 4,
+      "accepted_fields": 4,
+      "review_fields": 0,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 1.0,
+      "exact_match_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "coverage": 1.0,
+      "coverage_ci95": [
+        0.5101,
+        1.0
+      ],
+      "review_rate": 0.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.4899
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.0142,
+      "calibration_bins": [
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9858,
+          "avg_accuracy": 1.0,
+          "gap": 0.0142
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.1,
+      "p50_latency_ms": 0.07,
+      "p95_latency_ms": 0.13
+    },
+    "gstin": {
+      "total_evaluated_fields": 10,
+      "accepted_fields": 4,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 0.4,
+      "exact_match_accuracy_ci95": [
+        0.1682,
+        0.6873
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1_score": 0.5714,
+      "coverage": 0.4,
+      "coverage_ci95": [
+        0.1682,
+        0.6873
+      ],
+      "review_rate": 0.6,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.2775
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.4,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.2966,
+      "calibration_bins": [
+        {
+          "bin": "0.4-0.5",
+          "count": 6,
+          "avg_confidence": 0.484,
+          "avg_accuracy": 0.0,
+          "gap": 0.484
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9845,
+          "avg_accuracy": 1.0,
+          "gap": 0.0155
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.6,
+      "p50_latency_ms": 0.34,
+      "p95_latency_ms": 1.42
+    },
+    "invoice_date": {
+      "total_evaluated_fields": 8,
+      "accepted_fields": 4,
+      "review_fields": 4,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 0.5,
+      "exact_match_accuracy_ci95": [
+        0.2152,
+        0.7848
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1_score": 0.6667,
+      "coverage": 0.5,
+      "coverage_ci95": [
+        0.2152,
+        0.7848
+      ],
+      "review_rate": 0.5,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.3244
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.5,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.2583,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 4,
+          "avg_confidence": 0.5,
+          "avg_accuracy": 0.0,
+          "gap": 0.5
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9835,
+          "avg_accuracy": 1.0,
+          "gap": 0.0165
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.54,
+      "p50_latency_ms": 0.22,
+      "p95_latency_ms": 0.28
+    },
+    "invoice_number": {
+      "total_evaluated_fields": 10,
+      "accepted_fields": 0,
+      "review_fields": 10,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 0,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 0.0,
+      "accepted_answer_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "exact_match_accuracy": 0.4,
+      "exact_match_accuracy_ci95": [
+        0.1682,
+        0.6873
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1_score": 0.5714,
+      "coverage": 0.0,
+      "coverage_ci95": [
+        0.0,
+        0.2775
+      ],
+      "review_rate": 1.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.2775
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.4,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.4019,
+      "calibration_bins": [
+        {
+          "bin": "0.6-0.7",
+          "count": 6,
+          "avg_confidence": 0.64,
+          "avg_accuracy": 0.0,
+          "gap": 0.64
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9552,
+          "avg_accuracy": 1.0,
+          "gap": 0.0448
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.26,
+      "p50_latency_ms": 0.25,
+      "p95_latency_ms": 0.44
+    },
+    "pan_number": {
+      "total_evaluated_fields": 10,
+      "accepted_fields": 4,
+      "review_fields": 6,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 0.4,
+      "exact_match_accuracy_ci95": [
+        0.1682,
+        0.6873
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "f1_score": 0.5714,
+      "coverage": 0.4,
+      "coverage_ci95": [
+        0.1682,
+        0.6873
+      ],
+      "review_rate": 0.6,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.2775
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.4,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.3059,
+      "calibration_bins": [
+        {
+          "bin": "0.5-0.6",
+          "count": 6,
+          "avg_confidence": 0.5,
+          "avg_accuracy": 0.0,
+          "gap": 0.5
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9852,
+          "avg_accuracy": 1.0,
+          "gap": 0.0148
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.13,
+      "p50_latency_ms": 0.15,
+      "p95_latency_ms": 0.16
+    },
+    "phone": {
+      "total_evaluated_fields": 4,
+      "accepted_fields": 4,
+      "review_fields": 0,
+      "abstained_fields": 0,
+      "quarantined_fields": 0,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 1.0,
+      "exact_match_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "coverage": 1.0,
+      "coverage_ci95": [
+        0.5101,
+        1.0
+      ],
+      "review_rate": 0.0,
+      "abstention_rate": 0.0,
+      "quarantine_rate": 0.0,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.4899
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 1.0,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.0125,
+      "calibration_bins": [
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9875,
+          "avg_accuracy": 1.0,
+          "gap": 0.0125
+        }
+      ],
+      "security_test_pass_rate": null,
+      "avg_latency_ms": 0.1,
+      "p50_latency_ms": 0.08,
+      "p95_latency_ms": 0.13
+    },
+    "total_amount": {
+      "total_evaluated_fields": 34,
+      "accepted_fields": 4,
+      "review_fields": 19,
+      "abstained_fields": 8,
+      "quarantined_fields": 3,
+      "correct_accepted": 4,
+      "incorrect_accepted": 0,
+      "accepted_answer_accuracy": 1.0,
+      "accepted_answer_accuracy_ci95": [
+        0.5101,
+        1.0
+      ],
+      "exact_match_accuracy": 0.2353,
+      "exact_match_accuracy_ci95": [
+        0.1244,
+        0.4
+      ],
+      "precision": 0.1333,
+      "recall": 1.0,
+      "f1_score": 0.2353,
+      "coverage": 0.1176,
+      "coverage_ci95": [
+        0.0467,
+        0.2662
+      ],
+      "review_rate": 0.5588,
+      "abstention_rate": 0.2353,
+      "quarantine_rate": 0.0882,
+      "silent_error_rate": 0.0,
+      "silent_error_rate_ci95": [
+        0.0,
+        0.1015
+      ],
+      "conditional_error_rate": 0.0,
+      "field_extraction_accuracy": 0.2353,
+      "false_acceptance_rate": 0.0,
+      "verification_error_detection_rate": 1.0,
+      "ece": 0.5081,
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 4,
+          "avg_confidence": 0.079,
+          "avg_accuracy": 1.0,
+          "gap": 0.921
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 4,
+          "avg_confidence": 0.411,
+          "avg_accuracy": 0.0,
+          "gap": 0.411
+        },
+        {
+          "bin": "0.5-0.6",
+          "count": 22,
+          "avg_confidence": 0.5403,
+          "avg_accuracy": 0.0,
+          "gap": 0.5403
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 4,
+          "avg_confidence": 0.9845,
+          "avg_accuracy": 1.0,
+          "gap": 0.0155
+        }
+      ],
+      "security_test_pass_rate": 1.0,
+      "avg_latency_ms": 0.21,
+      "p50_latency_ms": 0.17,
+      "p95_latency_ms": 0.56
+    }
+  },
+  "risk_coverage_curve": [
+    {
+      "threshold": 0.0,
+      "coverage": 0.0,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 0.0,
+      "accepted_count": 0
+    },
+    {
+      "threshold": 0.05,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.1,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.15,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.2,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.25,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.3,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.35,
+      "silent_error_rate": 0.0,
+      "conditional_error_rate": 0.0,
+      "accepted_accuracy": 1.0,
+      "accepted_count": 28
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.425,
+      "silent_error_rate": 0.075,
+      "conditional_error_rate": 0.1765,
+      "accepted_accuracy": 0.8235,
+      "accepted_count": 34
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.6,
+      "silent_error_rate": 0.25,
+      "conditional_error_rate": 0.4167,
+      "accepted_accuracy": 0.5833,
+      "accepted_count": 48
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.825,
+      "silent_error_rate": 0.475,
+      "conditional_error_rate": 0.5758,
+      "accepted_accuracy": 0.4242,
+      "accepted_count": 66
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.9,
+      "silent_error_rate": 0.55,
+      "conditional_error_rate": 0.6111,
+      "accepted_accuracy": 0.3889,
+      "accepted_count": 72
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 0.95,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    },
+    {
+      "threshold": 1.0,
+      "coverage": 0.95,
+      "silent_error_rate": 0.6,
+      "conditional_error_rate": 0.6316,
+      "accepted_accuracy": 0.3684,
+      "accepted_count": 76
+    }
+  ],
+  "failure_analysis": {
+    "silent_error_count": 0,
+    "caught_error_count": 45,
+    "false_review_count": 4,
+    "abstention_count": 8,
+    "silent_errors_by_category": {},
+    "caught_errors_by_category": {
+      "blurred_document": 8,
+      "skewed_low_res": 6,
+      "missing_value": 4,
+      "contradictory_value": 8,
+      "confusable_characters": 6,
+      "misleading_instruction": 3,
+      "handwritten_invalid_format": 6,
+      "multipage_inconsistency": 4
+    },
+    "false_reviews_by_category": {
+      "clean": 4
+    },
+    "top_decision_codes": {
+      "RISK_ABOVE_ACCEPT_THRESHOLD": 41,
+      "VERIFIED_LOW_RISK": 24,
+      "MISSING_OR_WEAK_EVIDENCE": 20,
+      "AMOUNT_MISMATCH": 19,
+      "CONFUSABLE_CHARACTERS": 16,
+      "CONTRADICTORY_EVIDENCE": 12,
+      "FORMAT_VALIDATION_FAILED": 12,
+      "VERIFICATION_DISAGREEMENT": 11,
+      "CROP_VERIFICATION_MISMATCH": 11,
+      "CROSS_FIELD_INCONSISTENCY": 8,
+      "RISK_ABOVE_ABSTAIN_THRESHOLD": 4,
+      "MODEL_ABSTAINED_OR_UNREADABLE": 4
+    },
+    "sample_silent_errors": [],
+    "sample_caught_errors": [
+      {
+        "sample_id": "sb_0047",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.416,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.42) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.39
+      },
+      {
+        "sample_id": "sb_0048",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.441,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.186
+      },
+      {
+        "sample_id": "sb_0049",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.41,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.41) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.207
+      },
+      {
+        "sample_id": "sb_0050",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.41,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.41) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.168
+      },
+      {
+        "sample_id": "sb_0051",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.443,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.166
+      },
+      {
+        "sample_id": "sb_0052",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.42,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.42) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.198
+      },
+      {
+        "sample_id": "sb_0053",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.435,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.43) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.173
+      },
+      {
+        "sample_id": "sb_0054",
+        "category": "blurred_document",
+        "field_name": "total_amount",
+        "predicted": "11300.00",
+        "ground_truth": "11800.00",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.439,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "AMOUNT_MISMATCH",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.50).",
+          "The numerical amount differs from a document reading or could not be compared exactly.",
+          "Calibrated risk (0.44) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.57
+      },
+      {
+        "sample_id": "sb_0058",
+        "category": "skewed_low_res",
+        "field_name": "invoice_number",
+        "predicted": "INV-2026-4470",
+        "ground_truth": "INV-2026-4410",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.36,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "CONFUSABLE_CHARACTERS",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.67).",
+          "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
+          "Calibrated risk (0.36) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.529
+      },
+      {
+        "sample_id": "sb_0059",
+        "category": "skewed_low_res",
+        "field_name": "invoice_number",
+        "predicted": "INV-2026-4470",
+        "ground_truth": "INV-2026-4410",
+        "decision": "SEND_FOR_REVIEW",
+        "is_correct": false,
+        "raw_correct": false,
+        "risk_score": 0.36,
+        "has_value": true,
+        "decision_codes": [
+          "MISSING_OR_WEAK_EVIDENCE",
+          "CONFUSABLE_CHARACTERS",
+          "RISK_ABOVE_ACCEPT_THRESHOLD"
+        ],
+        "decision_reasons": [
+          "Insufficient evidence grounding (overlap=0.67).",
+          "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
+          "Calibrated risk (0.36) exceeds accept threshold (0.05)."
+        ],
+        "is_security_test": false,
+        "security_passed": true,
+        "latency_ms": 0.438
+      }
+    ]
+  }
+}

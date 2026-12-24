@@ -228,6 +228,7 @@ class ModelHardwareReport(BaseModel):
     estimated_model_size_gb: float = 14.45
     can_run_local_bf16: bool = False
     active_mode: str
+    inference_configured: bool = False
     real_patram_inference: bool
     blocker_reasons: List[str] = Field(default_factory=list)
     last_checked: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")

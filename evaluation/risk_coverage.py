@@ -2,8 +2,35 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, Dict, List
+
+
+def _configure_matplotlib_cache() -> Path:
+    configured = os.environ.get("MPLCONFIGDIR")
+    candidates = []
+    if configured:
+        candidates.append(Path(configured).expanduser())
+    candidates.append(Path(__file__).resolve().parents[1] / "results" / ".matplotlib")
+    for cache_dir in candidates:
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            os.environ["MPLCONFIGDIR"] = str(cache_dir)
+            return cache_dir
+        except OSError:
+            continue
+    return Path(configured).expanduser() if configured else candidates[-1]
+
+
+def _load_pyplot():
+    _configure_matplotlib_cache()
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    return plt
 
 
 def compute_risk_coverage_curve(
@@ -38,10 +65,7 @@ def save_risk_coverage_plot(curve: List[Dict[str, float]], out_path: Path) -> bo
     if not curve:
         return False
     try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
+        plt = _load_pyplot()
 
         cov = [p["coverage"] * 100 for p in curve]
         ser = [p["silent_error_rate"] * 100 for p in curve]
@@ -75,10 +99,7 @@ def save_confusion_matrix_plot(e5_records: List[Dict[str, Any]], out_path: Path)
     if not e5_records:
         return False
     try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
+        plt = _load_pyplot()
         import numpy as np
 
         decisions = ["ACCEPT", "SEND_FOR_REVIEW", "ABSTAIN", "QUARANTINED"]
@@ -117,10 +138,7 @@ def save_reliability_diagram(bins: List[Dict[str, Any]], ece: float, out_path: P
     if not bins:
         return False
     try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
+        plt = _load_pyplot()
 
         confs = [b["avg_confidence"] for b in bins]
         accs = [b["avg_accuracy"] for b in bins]

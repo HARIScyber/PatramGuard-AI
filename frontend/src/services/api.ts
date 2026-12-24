@@ -13,7 +13,7 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
     let detail = `HTTP ${res.status}`;
     try {
       const data = await res.json();
-      detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+      detail = data.message || data.detail?.message || (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) || detail;
     } catch {
       /* ignore */
     }

@@ -8,6 +8,7 @@ interface Props {
 
 const TASKS = [
   { id: "invoice_extraction", label: "Invoice Extraction" },
+  { id: "receipt_extraction", label: "Receipt Extraction" },
   { id: "general_extraction", label: "General Key-Value Extraction" },
   { id: "identity_extraction", label: "Identity / KYC Fields" },
   { id: "form_extraction", label: "Structured Form Parsing" },

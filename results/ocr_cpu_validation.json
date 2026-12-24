@@ -1,0 +1,303 @@
+{
+  "manifest": "datasets\\ocr_benchmark\\manifest.json",
+  "engine_requested": "rapidocr_onnxruntime",
+  "summary": {
+    "malformed_image": "OCR_INVALID_IMAGE",
+    "confidence": {
+      "count": 27,
+      "min": 0.9138987846672535,
+      "median": 0.9917861223220825,
+      "max": 0.9988288789987564
+    },
+    "measured": true,
+    "case_count": 11,
+    "executed_count": 11,
+    "failure_rate": 0.0,
+    "mean_cer": 0.021,
+    "mean_wer": 0.1265,
+    "mean_latency_ms": 3182.8,
+    "field_accuracy": 1.0
+  },
+  "cases": [
+    {
+      "id": "receipt",
+      "category": "receipt",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 3,
+      "confidence": [
+        0.9970233819701455,
+        0.9967779076617697,
+        0.9665016218235618
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "39.50",
+          "actual": "39.50",
+          "correct": true
+        }
+      },
+      "latency_ms": 3497.51,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "clean_printed",
+      "category": "clean_printed",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9939306130011877,
+        0.9729178756475448
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "100.00",
+          "actual": "100.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2948.56,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "low_resolution",
+      "category": "low_resolution",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9971437901258469,
+        0.9769540935754776
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "200.00",
+          "actual": "200.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3054.36,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "blurred",
+      "category": "blurred",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.98238666491075,
+        0.9920694043761805
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.06666666666666667,
+      "wer": 0.8333333333333334,
+      "field_results": {
+        "total_amount": {
+          "expected": "300.00",
+          "actual": "300.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3595.93,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "skewed",
+      "category": "skewed",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9874040856957436,
+        0.998149648308754
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "400.00",
+          "actual": "400.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3986.37,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "noisy",
+      "category": "noisy",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9917861223220825,
+        0.9950771331787109
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "500.00",
+          "actual": "500.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2988.87,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "faint_text",
+      "category": "faint_text",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9918246765931448,
+        0.9799627006053925
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "600.00",
+          "actual": "600.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2532.04,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "multi_page",
+      "category": "multi_page",
+      "status": "EXECUTED",
+      "pages": 2,
+      "boxes": 5,
+      "confidence": [
+        0.9315586090087891,
+        0.9971331084767977,
+        0.9690443724393845,
+        0.9828588664531708,
+        0.9972578227519989
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "700.00",
+          "actual": "700.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 4782.78,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "table",
+      "category": "table",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 3,
+      "confidence": [
+        0.9229674107498593,
+        0.9138987846672535,
+        0.986297187052275
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.03508771929824561,
+      "wer": 0.3076923076923077,
+      "field_results": {
+        "total_amount": {
+          "expected": "50.00",
+          "actual": "50.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2526.21,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "handwritten_style",
+      "category": "handwritten_style",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9981871396303177,
+        0.9988288789987564
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "800.00",
+          "actual": "800.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2437.78,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "multilingual_code_mixed",
+      "category": "multilingual_code_mixed",
+      "status": "EXECUTED",
+      "pages": 1,
+      "boxes": 2,
+      "confidence": [
+        0.9969159364700317,
+        0.9378970292481509
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.12962962962962962,
+      "wer": 0.25,
+      "field_results": {
+        "total_amount": {
+          "expected": "900.00",
+          "actual": "900.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2660.37,
+      "peak_memory_mb": null,
+      "errors": []
+    }
+  ]
+}

@@ -35,6 +35,7 @@ export default function App() {
       setSystem(sys);
       setApiError(null);
     } catch (err) {
+      setSystem(null);
       setApiError(err instanceof Error ? err.message : "Backend API unreachable");
     }
   };
@@ -58,7 +59,7 @@ export default function App() {
     { id: "benchmark", label: "Benchmark", icon: <BarChart3 size={16} /> },
   ];
 
-  const isMock = system?.model.is_mock ?? true;
+  const model = system?.model;
 
   return (
     <div className="app-shell">
@@ -88,18 +89,19 @@ export default function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="mono">v0.1.0 · Local MVP</div>
+          <div className="mono">{system ? `v${system.version} · ` : ""}Local MVP</div>
           <div style={{ marginTop: 3 }}>BharatGen Patram 1.5 – 7B Adapter</div>
         </div>
       </aside>
 
       <main className="main-area">
-        <div className={`model-banner ${isMock ? "mock" : "real"}`}>
-          <strong>{isMock ? `EXECUTION MODE: ${system?.model.execution_mode ?? "heuristic_test_only"}` : `REAL PATRAM 1.5 (${system?.model.execution_mode}):`}</strong>
+        <div className={`model-banner ${model?.real_patram_inference ? "real" : "mock"}`}>
+          <strong>{model ? `Execution mode: ${model.execution_mode}` : "Runtime status"}</strong>
           <span>
-            {isMock
-              ? `Not real Patram 1.5 inference (${system?.model.active_adapter ?? "heuristic_test_only"}). Blocker: No CUDA GPU, ${system?.model.hardware.ram_total_gb ?? "?"} GB RAM < 16 GB, HF_TOKEN unset.`
-              : `Connected to ${system?.model.active_adapter}`}
+            {!model ? (apiError ? "Unavailable" : "Checking…")
+              : model.is_mock ? "Test-only extraction. Patram inference is off."
+              : model.inference_configured ? "Patram configured. Check each document for inference results."
+              : "Patram unavailable."}
           </span>
         </div>
 

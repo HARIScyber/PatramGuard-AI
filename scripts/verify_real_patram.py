@@ -27,7 +27,7 @@ def main() -> int:
     readiness = inspect_patram_readiness(settings)
     print(json.dumps(readiness.model_dump(), indent=2))
 
-    if not readiness.real_patram_inference:
+    if not readiness.inference_configured:
         print("\nSTATUS: BLOCKED")
         print("Real Patram 1.5 - 7B inference is NOT available in this environment.")
         print("See docs/PATRAM_GPU_DEPLOYMENT.md for GPU/vLLM setup instructions.")
@@ -74,6 +74,9 @@ def main() -> int:
             print("\nSTATUS: FAILED")
             return 1
 
+    if not summary:
+        print("\nSTATUS: FAILED — no demo documents were available")
+        return 1
     (out_dir / "verification_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print("\nSTATUS: REAL_MODEL_VERIFIED")
     return 0

@@ -51,7 +51,7 @@ def test_vllm_429_rate_limit_retries():
     mock_client = MagicMock()
     mock_client.__enter__.return_value.post.side_effect = [
         _mock_response(429),
-        _mock_response(200, {"choices": [{"message": {"content": '{"fields": [{"field_name": "total_amount", "value": "100.00"}]}'}}]}),
+        _mock_response(200, {"model": settings.patram_model_id, "choices": [{"message": {"content": '{"fields": [{"field_name": "total_amount", "value": "100.00"}]}'}}]}),
     ]
     with patch("backend.model.patram_client.httpx.Client", return_value=mock_client):
         res = adapter.extract([], [{"page_number": 1, "text": "Total: 100"}])

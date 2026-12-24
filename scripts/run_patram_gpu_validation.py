@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
 MODEL_ID = "bharatgenai/Patram1.5-7B"
 MIN_FREE_DISK_BYTES = 32 * 1024**3
 VALID_STATES = {
@@ -43,7 +44,8 @@ def _gpu_snapshot(torch: Any) -> dict[str, Any]:
         "name": torch.cuda.get_device_name(device_index),
         "index": device_index,
         "total_vram_bytes": int(props.total_memory),
-        "bf16_supported": bool(torch.cuda.is_bf16_supported()),
+        "free_vram_bytes": int(torch.cuda.mem_get_info(device_index)[0]),
+        "bf16_supported": bool(torch.cuda.is_bf16_supported(including_emulation=False)),
     }
     try:
         completed = subprocess.run(
@@ -115,13 +117,12 @@ def main() -> int:
     report["gpu"] = gpu
     report["torch_version"] = torch.__version__
     report["cuda_runtime_version"] = torch.version.cuda
-    report["status"] = "MODEL_DOWNLOAD_FAILED"
-
-    if gpu["total_vram_bytes"] < 20 * 1024**3:
-        report["reason"] = "Less than 20 GiB total VRAM; model download/load skipped as unsuitable."
+    if not gpu["bf16_supported"] or gpu["free_vram_bytes"] < 20 * 1024**3:
+        report["reason"] = "Native BF16 and 20 GiB free VRAM are required; download skipped."
         _write_report(report_path, report)
         print(json.dumps({"status": report["status"], "report": str(report_path)}))
-        return 3
+        return 2
+    report["status"] = "MODEL_DOWNLOAD_FAILED"
     if not image_path.is_file() or image_path.stat().st_size == 0:
         report["status"] = "INFERENCE_FAILED"
         report["reason"] = "Input image is missing or empty."
@@ -141,6 +142,8 @@ def main() -> int:
 
     try:
         from PIL import Image
+        from huggingface_hub import HfApi
+        from backend.model.inference import parse_patram_json_response_strict
         from transformers import AutoModelForImageTextToText, AutoProcessor
     except Exception as exc:
         report["status"] = "RUNTIME_INCOMPATIBLE"
@@ -159,9 +162,13 @@ def main() -> int:
 
     model = None
     try:
+        info = HfApi(token=token).model_info(MODEL_ID, revision=args.revision)
+        if info.id != MODEL_ID or not info.sha:
+            raise ValueError("Model identity could not be confirmed.")
+        report["resolved_model_revision"] = info.sha
         started = time.perf_counter()
         processor = AutoProcessor.from_pretrained(
-            MODEL_ID, revision=args.revision, trust_remote_code=True, token=token
+            MODEL_ID, revision=info.sha, trust_remote_code=True, token=token
         )
     except Exception as exc:
         report["status"] = "MODEL_ACCESS_BLOCKED" if "401" in str(exc) or "403" in str(exc) else "MODEL_DOWNLOAD_FAILED"
@@ -171,18 +178,22 @@ def main() -> int:
         return 3
 
     try:
+        report["processor_initialization_ms"] = round((time.perf_counter() - started) * 1000, 2)
+        started = time.perf_counter()
         model = AutoModelForImageTextToText.from_pretrained(
             MODEL_ID,
-            revision=args.revision,
+            revision=info.sha,
             trust_remote_code=True,
             token=token,
             torch_dtype=torch.bfloat16,
             device_map={"": f"cuda:{gpu['index']}"},
         ).eval()
+        if getattr(model.config, "_commit_hash", None) != info.sha or model.device.type != "cuda":
+            raise ValueError("Model revision or device mismatch")
     except Exception as exc:
         report["status"] = "MODEL_LOAD_FAILED"
         report["reason"] = f"Official model load failed: {type(exc).__name__}."
-        report["processor_initialization_ms"] = round((time.perf_counter() - started) * 1000, 2)
+        report["model_initialization_ms"] = round((time.perf_counter() - started) * 1000, 2)
         _write_report(report_path, report)
         print(json.dumps({"status": report["status"], "report": str(report_path)}))
         return 5
@@ -190,7 +201,7 @@ def main() -> int:
         # Keep the token only in process memory for the Hub request; never serialize it.
         token = None
 
-    report["processor_initialization_ms"] = round((time.perf_counter() - started) * 1000, 2)
+    report["model_initialization_ms"] = round((time.perf_counter() - started) * 1000, 2)
     model_revision = getattr(getattr(model, "config", None), "_commit_hash", None)
     report["resolved_model_revision"] = model_revision
     report["model_class"] = type(model).__name__
@@ -205,7 +216,7 @@ def main() -> int:
                 {"type": "image", "image": image},
                 {"type": "text", "text": (
                     "Read this document image and return only a JSON object with a top-level "
-                    "fields array. Each item should include field_name, value, and evidence. "
+                    "fields array. Each item should include field_name, value, and evidence_text. "
                     "Do not invent unreadable values."
                 )},
             ],
@@ -218,6 +229,8 @@ def main() -> int:
             return_tensors="pt",
         )
         inputs = inputs.to(f"cuda:{gpu['index']}")
+        if "pixel_values" not in inputs or not inputs["pixel_values"].is_cuda:
+            raise ValueError("Image tensor not available on GPU")
         torch.cuda.reset_peak_memory_stats(gpu["index"])
         torch.cuda.synchronize(gpu["index"])
         inference_started = time.perf_counter()
@@ -229,12 +242,12 @@ def main() -> int:
         response_tokens = generated[0][input_tokens:]
         response_text = processor.decode(response_tokens, skip_special_tokens=True).strip()
         response_bytes = response_text.encode("utf-8")
-        parsed: Any = None
+        fields = []
         try:
-            parsed = json.loads(response_text)
-        except (json.JSONDecodeError, TypeError):
+            fields = parse_patram_json_response_strict(response_text)
+        except ValueError:
             pass
-        structured_valid = isinstance(parsed, dict) and isinstance(parsed.get("fields"), list)
+        structured_valid = bool(fields) and generated.is_cuda and torch.cuda.max_memory_allocated(gpu["index"]) > 0
         report.update({
             "status": "INFERENCE_SUCCEEDED" if structured_valid else "INFERENCE_FAILED",
             "real_inference": structured_valid,
@@ -244,7 +257,7 @@ def main() -> int:
             "response_sha256": hashlib.sha256(response_bytes).hexdigest(),
             "response_characters": len(response_text),
             "structured_response_valid": structured_valid,
-            "field_count": len(parsed["fields"]) if structured_valid else None,
+            "field_count": len(fields) if structured_valid else None,
             "peak_gpu_memory_bytes": int(torch.cuda.max_memory_allocated(gpu["index"])),
             "gpu_memory_reserved_bytes": int(torch.cuda.max_memory_reserved(gpu["index"])),
             "raw_response_saved": False,

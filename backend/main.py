@@ -126,11 +126,13 @@ def create_app() -> FastAPI:
         return {
             "service": settings.app_name,
             "execution_mode": client.adapter.execution_mode.value,
-            "real_patram_inference": (not client.adapter.is_mock) and client.readiness.real_patram_inference,
+            "real_patram_inference": client.readiness.real_patram_inference,
+            "inference_configured": client.readiness.inference_configured,
             "verdict": (
                 "READY"
-                if (endpoint_check and endpoint_check.get("ready")) or client.readiness.can_run_local_bf16
-                else ("BLOCKED" if not client.readiness.real_patram_inference else "ENDPOINT_NOT_READY")
+                if endpoint_check and endpoint_check.get("ready")
+                else "BLOCKED" if not client.readiness.inference_configured
+                else "ENDPOINT_NOT_READY" if endpoint_check is not None else "MODEL_NOT_LOADED"
             ),
             "endpoint_readiness": endpoint_check,
             "blocker_reasons": client.readiness.blocker_reasons,
@@ -161,7 +163,7 @@ def create_app() -> FastAPI:
 
         from backend.verification.ocr_reader import detect_ocr_engine
 
-        ocr_info = detect_ocr_engine(settings.ocr_engine)
+        ocr_info = detect_ocr_engine(settings.ocr_engine, settings.ocr_tesseract_command)
         return {
             "service": settings.app_name,
             "version": "0.2.0",

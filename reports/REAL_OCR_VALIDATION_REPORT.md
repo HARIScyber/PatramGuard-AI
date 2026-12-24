@@ -1,7 +1,9 @@
 # Real OCR Validation Report
 
 **Date:** 2026-12-25 IST
-**Status:** `NOT_RUN — notebook prepared, Colab user action required`
+**Windows CPU:** RapidOCR validated; see [measured results](REAL_OCR_EXECUTION_REPORT.md).
+
+## Earlier Colab preparation (not executed)
 
 `colab/scripts/colab_ocr_validation.py` executes actual Tesseract OCR for raster images and rendered PDF pages, records page text, bounding boxes, average word confidence, latency, and engine version in the temporary Colab runtime. The results collector strips text and bounding boxes before export.
 

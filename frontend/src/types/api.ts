@@ -4,6 +4,7 @@ export type SecurityStatus = "CLEAN" | "WARNING" | "BLOCKED" | "QUARANTINED";
 export interface SystemStatus {
   service: string;
   version: string;
+  ocr: { available: boolean; engine: string; version: string; reason: string };
   model: {
     model_id: string;
     model_revision?: string;
@@ -12,6 +13,8 @@ export interface SystemStatus {
     active_mode: string;
     is_mock: boolean;
     real_patram_inference: boolean;
+    inference_configured: boolean;
+    model_state: string;
     hardware: {
       cuda_available: boolean;
       gpu_name: string | null;
@@ -116,6 +119,8 @@ export interface ExtractedField {
   verification: {
     independent_value: string | null;
     independent_method: string;
+    ocr_execution_status?: string;
+    ocr_engine?: string;
     shared_model: boolean;
     independent_agreement: number;
     crop_value: string | null;

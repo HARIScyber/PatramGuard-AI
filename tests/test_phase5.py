@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,6 +17,14 @@ from backend.schemas.models import (
 )
 from backend.verification.ocr_reader import OCRStatus, detect_ocr_engine, read_image_with_ocr
 from evaluation.metrics import compute_metrics, wilson_ci_95
+from evaluation.risk_coverage import _configure_matplotlib_cache
+
+
+def test_matplotlib_cache_uses_writable_project_directory(monkeypatch):
+    monkeypatch.delenv("MPLCONFIGDIR", raising=False)
+    cache_dir = _configure_matplotlib_cache()
+    assert cache_dir.is_dir()
+    assert Path(os.environ["MPLCONFIGDIR"]) == cache_dir
 
 
 def test_ocr_reader_reports_unavailable_honestly():

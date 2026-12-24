@@ -121,6 +121,13 @@ export function OverviewPage({ summary, system, onNavigate }: Props) {
               </span>
             </div>
             <div>
+              <span className="muted">OCR engine:</span>{" "}
+              {system?.ocr.available ? `${system.ocr.engine} ${system.ocr.version}` : system?.ocr.reason || "Checking…"}
+            </div>
+            {system?.model.hardware.blocker_reasons.map(reason => (
+              <div className="muted" key={reason}>{reason}</div>
+            ))}
+            <div>
               <span className="muted">Security Tools:</span>{" "}
               <span className="mono">
                 YARA={system?.security_tools.yara_python ? "on" : "fallback"} · ClamAV=

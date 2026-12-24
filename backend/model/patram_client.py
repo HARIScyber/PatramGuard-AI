@@ -12,8 +12,14 @@ Phase 3 resilience features:
 from __future__ import annotations
 
 import base64
+import json
 import logging
+import os
 import random
+import shutil
+import subprocess
+import sys
+import tempfile
 import time
 import uuid
 from abc import ABC, abstractmethod
@@ -30,7 +36,7 @@ from backend.model.inference import (
 )
 from backend.model.mock_model import MOCK_MODEL_NAME, extract_with_mock_heuristic
 from backend.model.model_loader import inspect_patram_readiness
-from backend.schemas.models import ExecutionMode, ExtractionTask, ModelHardwareReport
+from backend.schemas.models import ExecutionMode, ExtractionTask, ModelHardwareReport, RawExtractedField
 
 logger = logging.getLogger(__name__)
 
@@ -158,7 +164,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
 
     @property
     def model_state(self) -> str:
-        return "MODEL_READY" if self._settings.patram_endpoint_url else "MODEL_UNAVAILABLE"
+        return "ENDPOINT_UNVERIFIED" if self._settings.patram_endpoint_url else "MODEL_UNAVAILABLE"
 
     def _timeout(self) -> httpx.Timeout:
         return httpx.Timeout(
@@ -182,7 +188,11 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                 if r.status_code in AUTH_HTTP_STATUS:
                     return {"ready": False, "reason": f"Auth rejected (HTTP {r.status_code})", "http_status": r.status_code}
                 r.raise_for_status()
-                models = [m.get("id") for m in r.json().get("data", [])]
+                body = r.json()
+                service = body.get("service")
+                if service is not None and service.get("state") != "READY":
+                    return {"ready": False, "reason": "Inference service has not loaded the model.", "model_state": "MODEL_UNAVAILABLE"}
+                models = [m.get("id") for m in body.get("data", [])]
                 if self._settings.patram_model_id not in models:
                     return {
                         "ready": False,
@@ -322,6 +332,11 @@ class VLLMEndpointAdapter(BasePatramAdapter):
 
         try:
             raw_text = body["choices"][0]["message"]["content"]  # type: ignore[index]
+            if body.get("model") != self._settings.patram_model_id:
+                raise ValueError("Missing or mismatched model identity")
+            revision = body.get("patram", {}).get("revision")
+            if revision and self._settings.patram_model_revision != "main" and revision != self._settings.patram_model_revision:
+                raise ValueError("Unexpected model revision")
             if not isinstance(raw_text, str):
                 raise ValueError("choices[0].message.content is not a string")
         except Exception as exc:
@@ -345,7 +360,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
         return {
             "request_id": req_id,
             "model_name": self.model_name,
-            "model_revision": self._settings.patram_model_revision,
+            "model_revision": revision,
             "execution_mode": self.execution_mode.value,
             "is_mock": False,
             "real_patram_inference": True,
@@ -429,15 +444,15 @@ class TransformersPatramAdapter(BasePatramAdapter):
             ) from exc
         self._model_state = "MODEL_READY"
 
-    def extract(
+    def _extract_in_process(
         self,
         image_paths: List[Path],
         page_texts: List[Dict[str, Any]],
-        task: ExtractionTask = ExtractionTask.GENERAL,
-        question: Optional[str] = None,
-        requested_fields: Optional[List[str]] = None,
-        quality_scores: Optional[Dict[int, float]] = None,
+        task: ExtractionTask,
+        question: Optional[str],
+        requested_fields: Optional[List[str]],
     ) -> Dict[str, Any]:
+        """Execute inside the dedicated worker only; never called by the API path."""
         from PIL import Image
 
         req_id = uuid.uuid4().hex[:12]
@@ -445,24 +460,24 @@ class TransformersPatramAdapter(BasePatramAdapter):
         assert self._processor is not None and self._model is not None
         import torch  # type: ignore
 
-        t0 = time.perf_counter()
+        started = time.perf_counter()
         combined_text = "\n\n".join(p.get("text", "") for p in page_texts)
         prompts = build_isolated_prompt(task, combined_text, question, requested_fields)
         image = Image.open(image_paths[0]).convert("RGB")
         prompt_text = f"{prompts['system']}\n\n{prompts['user']}"
-
-        inputs = self._processor(text=prompt_text, images=image, return_tensors="pt").to(
-            self._model.device
-        )
-        with torch.no_grad():
-            output_ids = self._model.generate(
-                **inputs,
-                max_new_tokens=self._settings.patram_max_new_tokens,
-                do_sample=False,
-            )
-        raw_text = self._processor.batch_decode(
-            output_ids[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
-        )[0]
+        try:
+            inputs = self._processor(text=prompt_text, images=image, return_tensors="pt").to(self._model.device)
+            with torch.no_grad():
+                output_ids = self._model.generate(
+                    **inputs,
+                    max_new_tokens=self._settings.patram_max_new_tokens,
+                    do_sample=False,
+                )
+            raw_text = self._processor.batch_decode(
+                output_ids[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+            )[0]
+        finally:
+            image.close()
         try:
             fields = parse_patram_json_response_strict(raw_text)
         except InvalidModelResponseError as exc:
@@ -485,8 +500,105 @@ class TransformersPatramAdapter(BasePatramAdapter):
             "raw_response": raw_text,
             "abstention_detected": any(f.model_abstained for f in fields),
             "model_state": "MODEL_READY",
-            "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
+            "latency_ms": round((time.perf_counter() - started) * 1000, 2),
         }
+
+    def _run_local_worker(
+        self,
+        image_paths: List[Path],
+        page_texts: List[Dict[str, Any]],
+        task: ExtractionTask,
+        question: Optional[str],
+        requested_fields: Optional[List[str]],
+        quality_scores: Optional[Dict[int, float]],
+    ) -> Dict[str, Any]:
+        req_id = uuid.uuid4().hex[:12]
+        readiness = inspect_patram_readiness(self._settings)
+        if not readiness.can_run_local_bf16:
+            self._lazy_load(req_id)
+        request_payload = {
+            "image_paths": [str(path) for path in image_paths],
+            "page_texts": page_texts,
+            "task": task.value,
+            "question": question,
+            "requested_fields": requested_fields,
+            "quality_scores": quality_scores,
+            "model_id": self._settings.patram_model_id,
+            "model_revision": self._settings.patram_model_revision,
+            "trust_remote_code": self._settings.patram_trust_remote_code,
+            "max_new_tokens": self._settings.patram_max_new_tokens,
+        }
+        self._model_state = "MODEL_LOADING"
+        with tempfile.TemporaryDirectory(prefix="patram-local-worker-") as temp_dir:
+            request_path = Path(temp_dir) / "request.json"
+            request_path.write_text(json.dumps(request_payload), encoding="utf-8")
+            environment = os.environ.copy()
+            environment["PATRAM_LOCAL_WORKER"] = "1"
+            command = [sys.executable, "-m", "backend.model.patram_worker", "--request", str(request_path)]
+            try:
+                completed = subprocess.run(
+                    command,
+                    cwd=str(Path(__file__).resolve().parents[2]),
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    timeout=max(1, self._settings.patram_local_timeout_seconds),
+                    check=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                self._model_state = "MODEL_FAILED"
+                raise ModelAdapterError(
+                    "Local Patram worker exceeded the hard execution timeout.",
+                    error_code="INFERENCE_TIMEOUT",
+                    retryable=True,
+                    request_id=req_id,
+                    model_state="INFERENCE_TIMEOUT",
+                ) from exc
+        if completed.returncode != 0:
+            self._model_state = "MODEL_FAILED"
+            try:
+                worker_result = json.loads(completed.stdout)
+            except (json.JSONDecodeError, TypeError):
+                worker_result = {}
+            error_code = str(worker_result.get("error_code", "MODEL_WORKER_CRASH"))
+            state = str(worker_result.get("model_state", "MODEL_FAILED"))
+            raise ModelAdapterError(
+                f"Local Patram worker failed with {error_code}.",
+                error_code=error_code,
+                details=worker_result.get("details", {}),
+                retryable=False,
+                request_id=req_id,
+                model_state=state,
+            )
+        try:
+            worker_result = json.loads(completed.stdout)
+            fields = [RawExtractedField.model_validate(item) for item in worker_result["fields"]]
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            self._model_state = "MODEL_FAILED"
+            raise ModelAdapterError(
+                "Local Patram worker returned invalid structured output.",
+                error_code="INVALID_MODEL_RESPONSE",
+                retryable=False,
+                request_id=req_id,
+                model_state="INVALID_MODEL_RESPONSE",
+            ) from exc
+        self._model_state = "MODEL_READY"
+        worker_result["fields"] = fields
+        worker_result["request_id"] = req_id
+        return worker_result
+
+    def extract(
+        self,
+        image_paths: List[Path],
+        page_texts: List[Dict[str, Any]],
+        task: ExtractionTask = ExtractionTask.GENERAL,
+        question: Optional[str] = None,
+        requested_fields: Optional[List[str]] = None,
+        quality_scores: Optional[Dict[int, float]] = None,
+    ) -> Dict[str, Any]:
+        if os.environ.get("PATRAM_LOCAL_WORKER") == "1":
+            return self._extract_in_process(image_paths, page_texts, task, question, requested_fields)
+        return self._run_local_worker(image_paths, page_texts, task, question, requested_fields, quality_scores)
 
 
 class PatramClient:
@@ -496,6 +608,7 @@ class PatramClient:
         self.settings = settings or get_settings()
         self.readiness: ModelHardwareReport = inspect_patram_readiness(self.settings)
         self.adapter: BasePatramAdapter = self._build_adapter(self.readiness)
+        self._last_inference_verified = False
 
     def _build_adapter(self, readiness: ModelHardwareReport) -> BasePatramAdapter:
         mode = readiness.active_mode
@@ -516,11 +629,12 @@ class PatramClient:
             "execution_mode": self.adapter.execution_mode.value,
             "active_mode": self.readiness.active_mode,
             "is_mock": self.adapter.is_mock,
-            "real_patram_inference": (not self.adapter.is_mock) and self.readiness.real_patram_inference,
+            "inference_configured": self.readiness.inference_configured,
+            "real_patram_inference": self._last_inference_verified,
             "model_state": (
                 "MODEL_UNAVAILABLE"
-                if self.adapter.is_mock or not self.readiness.real_patram_inference
-                else getattr(self.adapter, "model_state", "MODEL_READY")
+                if self.adapter.is_mock or not self.readiness.inference_configured
+                else getattr(self.adapter, "model_state", "MODEL_UNAVAILABLE")
             ),
             "hardware": self.readiness.model_dump(),
         }
@@ -534,7 +648,8 @@ class PatramClient:
         requested_fields: Optional[List[str]] = None,
         quality_scores: Optional[Dict[int, float]] = None,
     ) -> Dict[str, Any]:
-        return self.adapter.extract(
+        self._last_inference_verified = False
+        result = self.adapter.extract(
             image_paths=image_paths,
             page_texts=page_texts,
             task=task,
@@ -542,3 +657,5 @@ class PatramClient:
             requested_fields=requested_fields,
             quality_scores=quality_scores,
         )
+        self._last_inference_verified = not self.adapter.is_mock and result.get("real_patram_inference") is True
+        return result

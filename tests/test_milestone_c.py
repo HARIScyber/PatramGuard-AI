@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,7 +14,7 @@ import pytest
 from backend.config import Settings
 from backend.decision.decision_engine import make_field_decision
 from backend.model.inference import InvalidModelResponseError, parse_patram_json_response_strict
-from backend.model.patram_client import ModelAdapterError, VLLMEndpointAdapter
+from backend.model.patram_client import ModelAdapterError, TransformersPatramAdapter, VLLMEndpointAdapter
 from backend.risk.thresholds import RiskThresholds
 from backend.schemas.models import FieldCriticality, RawExtractedField, RiskBreakdown, VerificationOutcome
 from backend.verification.evidence_checker import check_evidence_grounding
@@ -57,6 +58,39 @@ def test_vllm_missing_endpoint_reports_model_unavailable_state() -> None:
     with pytest.raises(ModelAdapterError) as error:
         adapter.extract([], [{"page_number": 1, "text": "Total: 100"}])
     assert error.value.model_state == "MODEL_UNAVAILABLE"
+
+
+def test_local_patram_worker_timeout_is_hard_and_structured() -> None:
+    adapter = TransformersPatramAdapter(Settings(patram_mode="transformers", patram_local_timeout_seconds=1))
+    with patch(
+        "backend.model.patram_client.inspect_patram_readiness",
+        return_value=SimpleNamespace(can_run_local_bf16=True),
+    ), patch(
+        "backend.model.patram_client.subprocess.run",
+        side_effect=subprocess.TimeoutExpired([sys.executable, "-m", "backend.model.patram_worker"], 1),
+    ):
+        with pytest.raises(ModelAdapterError) as error:
+            adapter.extract([], [{"page_number": 1, "text": "Total: 100"}])
+    assert error.value.error_code == "INFERENCE_TIMEOUT"
+    assert error.value.model_state == "INFERENCE_TIMEOUT"
+
+
+def test_local_patram_worker_crash_is_structured() -> None:
+    adapter = TransformersPatramAdapter(Settings(patram_mode="transformers"))
+    completed = subprocess.CompletedProcess(
+        [],
+        3,
+        '{"error_code":"MODEL_WORKER_CRASH","details":{"exception":"RuntimeError"},"model_state":"MODEL_FAILED"}',
+        "",
+    )
+    with patch(
+        "backend.model.patram_client.inspect_patram_readiness",
+        return_value=SimpleNamespace(can_run_local_bf16=True),
+    ), patch("backend.model.patram_client.subprocess.run", return_value=completed):
+        with pytest.raises(ModelAdapterError) as error:
+            adapter.extract([], [{"page_number": 1, "text": "Total: 100"}])
+    assert error.value.error_code == "MODEL_WORKER_CRASH"
+    assert error.value.model_state == "MODEL_FAILED"
 
 
 def test_model_supplied_evidence_snippet_cannot_ground_hallucinated_value() -> None:

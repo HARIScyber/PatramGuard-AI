@@ -1,10 +1,11 @@
 {
-  "created_at_utc": "2026-12-24T17:34:44.185704+00:00",
+  "created_at_utc": "2026-12-24T19:40:24.310437+00:00",
   "status": "GPU_UNAVAILABLE",
   "model_id": "bharatgenai/Patram1.5-7B",
   "requested_revision": "main",
   "image_name": "blurred_receipt_scan.png",
   "real_inference": false,
   "secrets_included": false,
-  "reason": "PyTorch import failed: ModuleNotFoundError."
+  "reason": "CUDA is not available to PyTorch.",
+  "torch_version": "2.7.1+cpu"
 }

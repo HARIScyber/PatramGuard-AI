@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 from typing import List, Tuple
 
 from backend.risk.thresholds import RiskThresholds
@@ -11,6 +12,14 @@ from backend.schemas.models import (
     RiskBreakdown,
     VerificationOutcome,
 )
+
+
+def _amount_mismatch(value: str, readings: List[str | None]) -> bool:
+    try:
+        expected = Decimal(value.replace(",", ""))
+        return any(Decimal(reading.replace(",", "")) != expected for reading in readings if reading)
+    except InvalidOperation:
+        return True
 
 
 def make_field_decision(
@@ -38,8 +47,7 @@ def make_field_decision(
         return DecisionStatus.ABSTAIN, codes, reasons
 
     if (
-        not verification.ocr_executed
-        and verification.ocr_execution_status in {"UNAVAILABLE", "FAILED", "NO_OUTPUT", "NO_SOURCE"}
+        verification.ocr_execution_status in {"UNAVAILABLE", "FAILED", "NO_OUTPUT", "NO_SOURCE"}
         and verification.ocr_unavailable_policy in {"review", "abstain"}
     ):
         code = "OCR_UNAVAILABLE_SAFE_POLICY"
@@ -86,6 +94,14 @@ def make_field_decision(
         reasons.append(
             f"Independent reader disagreed (agreement={verification.independent_agreement:.2f} < {thresholds.min_independent_agreement:.2f})."
         )
+    if (field.field_type == "amount" or field.field_name in {"subtotal", "total_amount", "tax_amount"}) and _amount_mismatch(
+        field.value, [verification.native_reader_value, verification.independent_value, verification.ocr_value]
+    ):
+        codes.append("AMOUNT_MISMATCH")
+        reasons.append("The numerical amount differs from a document reading or could not be compared exactly.")
+    if verification.shared_model and verification.ocr_executed:
+        codes.append("SHARED_OCR_SOURCE")
+        reasons.append("Extraction and verification share a reading; independent confirmation is required.")
     if verification.ocr_executed and verification.ocr_value is None:
         codes.append("OCR_FIELD_NOT_LOCATED")
         reasons.append("Independent OCR executed but could not locate the requested field.")

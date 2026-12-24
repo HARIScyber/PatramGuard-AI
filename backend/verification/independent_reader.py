@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from backend.schemas.models import RawExtractedField
 
 INDEPENDENT_PATTERNS: Dict[str, str] = {
-    "invoice_number": r"(?:invoice\s*(?:no|num|number|#)|inv\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})",
+    "invoice_number": r"(?:invoice\s*(?:number|num|no|#)|inv\b\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})",
     "invoice_date": r"(?:invoice\s*date|bill\s*date|date\s*of\s*issue|dated|date)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})",
     "due_date": r"(?:due\s*date|payment\s*due)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})",
     "vendor_name": r"(?:vendor|supplier|seller|from|company|billed\s*by|merchant)\s*[:\-]\s*([^\n\r]{2,80})",
@@ -22,7 +22,7 @@ INDEPENDENT_PATTERNS: Dict[str, str] = {
     "address": r"(?:address|location|registered\s*office)\s*[:\-]\s*([^\n\r]{5,140})",
     "subtotal": r"(?:sub\s*total|subtotal|taxable\s*(?:amount|value))\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)",
     "tax_amount": r"(?:tax(?:\s*amount)?|gst(?:\s*amount)?|cgst\s*\+\s*sgst|vat)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)",
-    "total_amount": r"(?:grand\s*total|total\s*amount|amount\s*due|net\s*payable|invoice\s*total|total)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)",
+    "total_amount": r"(?<!sub )\b(?:grand\s*total|total\s*amount|amount\s*due|net\s*payable|invoice\s*total|total)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$|EUR|€)?\s*([\d,]+(?:\.\d{1,2})?)",
     "dob": r"(?:date\s*of\s*birth|dob|born)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4})",
 }
 

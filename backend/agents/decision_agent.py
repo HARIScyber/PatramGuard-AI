@@ -8,6 +8,7 @@ from typing import List
 from backend.decision.decision_engine import make_field_decision
 from backend.risk.thresholds import RiskThresholds
 from backend.schemas.models import (
+    DecisionStatus,
     EvidenceItem,
     ExecutionMode,
     RawExtractedField,
@@ -46,6 +47,11 @@ class DecisionAgent:
                 prompt_injection_detected=prompt_injection_detected,
             )
 
+            if is_mock_model and decision == DecisionStatus.ACCEPT:
+                decision = DecisionStatus.SEND_FOR_REVIEW
+                codes = ["TEST_ONLY_EXTRACTION"]
+                reasons = ["Test-only extraction requires human confirmation."]
+
             pii_info = detect_pii(field.value or "")
             masked = mask_sensitive_value(field.value) if pii_info["detected"] else field.value
 
@@ -53,6 +59,8 @@ class DecisionAgent:
             if field.evidence_text or field.bbox or ver.crop_image_path:
                 if not ver.evidence_grounded:
                     evidence_source_type = "unverified_model_claim"
+                elif ver.evidence_source == "page_ocr":
+                    evidence_source_type = "page_ocr"
                 elif ver.crop_image_path:
                     evidence_source_type = "document_text_and_crop"
                 else:

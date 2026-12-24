@@ -62,6 +62,7 @@ def check_evidence_grounding(
             target_page_text = txt
     if additional_text:
         target_page_text = f"{target_page_text}\n{additional_text}"
+        all_text += "\n" + additional_text
 
     page_norm = normalize_text(target_page_text)
     all_norm = normalize_text(all_text)
@@ -129,7 +130,7 @@ def detect_document_contradictions(
 
     label_map = {
         "total_amount": r"(?:grand\s*total|total\s*amount|amount\s*due|invoice\s*total|net\s*payable)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$)?\s*([\d,]+(?:\.\d{1,2})?)",
-        "invoice_number": r"(?:invoice\s*(?:no|num|number|#)|inv\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})",
+        "invoice_number": r"(?:invoice\s*(?:number|num|no|#)|inv\b\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})",
         "invoice_date": r"(?:invoice\s*date|bill\s*date|date\s*of\s*issue)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4})",
         "gstin": r"(?:gstin|gst\s*(?:no|number|id)?)\s*[:\-]?\s*([0-9A-Z]{15})",
     }

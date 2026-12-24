@@ -108,13 +108,7 @@ def inspect_patram_readiness(settings: Settings) -> ModelHardwareReport:
             "HF_TOKEN is not configured; bharatgenai/Patram1.5-7B is gated=auto on Hugging Face."
         )
 
-    can_run_local = (
-        cuda_available
-        and (vram_gb or 0.0) >= MIN_RECOMMENDED_VRAM_GB
-        and torch_installed
-        and transformers_installed
-        and hf_token_configured
-    )
+    can_run_local = not blockers and vram_gb is not None
 
     requested = settings.patram_mode.lower().strip()
     if requested == "vllm_endpoint":
@@ -144,6 +138,8 @@ def inspect_patram_readiness(settings: Settings) -> ModelHardwareReport:
             active_mode = "heuristic_test_only"
             real_patram = False
 
+    if active_mode == "real_patram_vllm":
+        blockers = [] if settings.patram_endpoint_url else ["PATRAM_ENDPOINT_URL is empty for vllm_endpoint mode."]
     return ModelHardwareReport(
         cuda_available=cuda_available,
         gpu_name=gpu_name,
@@ -156,6 +152,7 @@ def inspect_patram_readiness(settings: Settings) -> ModelHardwareReport:
         estimated_model_size_gb=PATRAM_MODEL_WEIGHTS_GIB,
         can_run_local_bf16=can_run_local,
         active_mode=active_mode,
-        real_patram_inference=real_patram,
+        inference_configured=real_patram,
+        real_patram_inference=False,
         blocker_reasons=blockers,
     )
