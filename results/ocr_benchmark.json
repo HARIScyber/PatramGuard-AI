@@ -1,0 +1,227 @@
+{
+  "manifest": "datasets\\ocr_benchmark\\manifest.json",
+  "engine_requested": "auto",
+  "summary": {
+    "measured": false,
+    "case_count": 10,
+    "executed_count": 0,
+    "failure_rate": 1.0,
+    "mean_cer": null,
+    "mean_wer": null,
+    "mean_latency_ms": null,
+    "field_accuracy": null
+  },
+  "cases": [
+    {
+      "id": "clean_printed",
+      "category": "clean_printed",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "100.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.9,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "low_resolution",
+      "category": "low_resolution",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "200.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.77,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "blurred",
+      "category": "blurred",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "300.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 3.5,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "skewed",
+      "category": "skewed",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "400.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.93,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "noisy",
+      "category": "noisy",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "500.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 4.15,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "faint_text",
+      "category": "faint_text",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "600.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.72,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "multi_page",
+      "category": "multi_page",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "700.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 5.75,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE",
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "table",
+      "category": "table",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "50.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.89,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "handwritten_style",
+      "category": "handwritten_style",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "800.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 3.23,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "multilingual_code_mixed",
+      "category": "multilingual_code_mixed",
+      "status": "OCR_UNAVAILABLE",
+      "engine": "none",
+      "version": "n/a",
+      "cer": null,
+      "wer": null,
+      "field_results": {
+        "total_amount": {
+          "expected": "900.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 2.79,
+      "peak_memory_mb": null,
+      "errors": [
+        "OCR_UNAVAILABLE"
+      ]
+    }
+  ]
+}

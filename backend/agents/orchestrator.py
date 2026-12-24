@@ -15,6 +15,7 @@ from backend.agents.verification_agent import VerificationAgent
 from backend.config import Settings, get_settings
 from backend.model.patram_client import PatramClient
 from backend.processing.ingestion import ValidationResult
+from backend.processing.errors import DocumentProcessingError, invalid_document
 from backend.risk.thresholds import RiskThresholds
 from backend.schemas.models import ExtractionTask, SecurityStatus
 
@@ -47,9 +48,27 @@ class PatramGuardOrchestrator:
         task: ExtractionTask = ExtractionTask.GENERAL,
         question: Optional[str] = None,
         requested_fields: Optional[List[str]] = None,
+        deadline: Optional[float] = None,
     ) -> Dict[str, Any]:
         t_start = time.perf_counter()
+        deadline = deadline or (time.monotonic() + max(1, self.settings.max_processing_seconds))
         audit_steps: List[Dict[str, Any]] = []
+
+        def check_deadline() -> None:
+            if time.monotonic() > deadline:
+                raise DocumentProcessingError(
+                    "PROCESSING_TIMEOUT",
+                    "Document processing exceeded the configured time limit.",
+                    http_status=504,
+                )
+
+        def cleanup_generated_artifacts() -> None:
+            for folder in ("pages", "preprocessed", "crops"):
+                for path in (self.settings.storage_path / folder).glob(f"{document_id}_*"):
+                    try:
+                        path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
 
         # Step 1: File Security Gate
         t0 = time.perf_counter()
@@ -71,7 +90,7 @@ class PatramGuardOrchestrator:
         if security.status in (SecurityStatus.BLOCKED, SecurityStatus.QUARANTINED):
             return {
                 "document_id": document_id,
-                "status": "QUARANTINED",
+                "status": security.status.value,
                 "security": security,
                 "quarantine_path": str(quarantine_path) if quarantine_path else None,
                 "understanding": None,
@@ -86,7 +105,15 @@ class PatramGuardOrchestrator:
 
         # Step 2: Document Understanding & Preprocessing
         t0 = time.perf_counter()
-        understanding = self.understanding_agent.analyze_document(file_path, document_id)
+        check_deadline()
+        try:
+            understanding = self.understanding_agent.analyze_document(file_path, document_id)
+        except DocumentProcessingError:
+            cleanup_generated_artifacts()
+            raise
+        except (ImportError, OSError, RuntimeError, ValueError, TypeError) as exc:
+            cleanup_generated_artifacts()
+            raise invalid_document() from exc
         audit_steps.append(
             {
                 "agent": self.understanding_agent.name,
@@ -98,6 +125,7 @@ class PatramGuardOrchestrator:
         )
 
         # Step 3: Prompt-Injection Scan on Extracted & Hidden PDF Text
+        check_deadline()
         t0 = time.perf_counter()
         security = self.security_agent.scan_text_for_injection(
             security,
@@ -127,7 +155,7 @@ class PatramGuardOrchestrator:
         if stopped:
             return {
                 "document_id": document_id,
-                "status": "QUARANTINED",
+                "status": security.status.value,
                 "security": security,
                 "quarantine_path": str(quarantine_path) if quarantine_path else None,
                 "understanding": understanding,
@@ -141,6 +169,7 @@ class PatramGuardOrchestrator:
             }
 
         # Step 4: Extraction (Patram 1.5 adapter or labelled test-only fallback)
+        check_deadline()
         t0 = time.perf_counter()
         image_paths = [Path(p["preprocessed_path"]) for p in understanding["pages"]]
         extraction = self.extraction_agent.extract(
@@ -163,6 +192,7 @@ class PatramGuardOrchestrator:
         )
 
         # Step 5: Independent Verification & Crop Re-reading
+        check_deadline()
         t0 = time.perf_counter()
         verifications = self.verification_agent.verify_fields(
             document_id=document_id,
@@ -182,6 +212,7 @@ class PatramGuardOrchestrator:
         )
 
         # Step 6: Risk Assessment
+        check_deadline()
         t0 = time.perf_counter()
         risks = self.risk_agent.score_fields(
             fields=raw_fields,
@@ -200,6 +231,7 @@ class PatramGuardOrchestrator:
         )
 
         # Step 7: Decision Engine
+        check_deadline()
         t0 = time.perf_counter()
         exec_mode = extraction.get("execution_mode", self.patram_client.adapter.execution_mode.value)
         verified_results = self.decision_agent.decide_fields(

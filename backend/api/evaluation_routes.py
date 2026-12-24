@@ -9,12 +9,13 @@ from sqlalchemy.orm import Session
 from backend.config import Settings, get_settings
 from backend.database.models import DocumentRecord, ExtractedFieldRecord, ReviewItemRecord, SecurityEventRecord, get_db
 from backend.database.repository import list_evaluation_runs, save_evaluation_run, serialize_document
+from backend.security.access_control import get_admin_principal
 from backend.schemas.models import EvaluationRunRequest
 
 router = APIRouter(prefix="/api/v1", tags=["evaluation"])
 
 
-@router.post("/evaluation/run")
+@router.post("/evaluation/run", dependencies=[Depends(get_admin_principal)])
 def run_evaluation(
     payload: EvaluationRunRequest,
     db: Session = Depends(get_db),
@@ -39,7 +40,7 @@ def run_evaluation(
     return report
 
 
-@router.get("/evaluation/results")
+@router.get("/evaluation/results", dependencies=[Depends(get_admin_principal)])
 def get_evaluation_results(db: Session = Depends(get_db)):
     runs = list_evaluation_runs(db, limit=10)
     return {
@@ -48,7 +49,7 @@ def get_evaluation_results(db: Session = Depends(get_db)):
     }
 
 
-@router.get("/dashboard/summary")
+@router.get("/dashboard/summary", dependencies=[Depends(get_admin_principal)])
 def get_dashboard_summary(db: Session = Depends(get_db)):
     docs = db.query(DocumentRecord).order_by(desc(DocumentRecord.created_at)).all()
     fields = db.query(ExtractedFieldRecord).all()

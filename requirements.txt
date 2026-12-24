@@ -8,12 +8,15 @@ python-multipart>=0.0.9
 SQLAlchemy>=2.0.31
 httpx>=0.27.0
 requests>=2.31.0
+redis>=5.0.0
 
 # Document & Image Processing
 PyMuPDF>=1.24.0
 opencv-python-headless>=4.9.0
 pillow>=10.3.0
 numpy>=1.26.0
+# Primary OCR Python bridge; the Tesseract executable is installed separately.
+pytesseract>=0.3.13
 
 # Security & Privacy (optional heavy deps commented below)
 yara-python>=4.5.0

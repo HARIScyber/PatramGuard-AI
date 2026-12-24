@@ -41,7 +41,8 @@ def test_e2e_clean_invoice_workflow():
         data = ext.json()
         assert data["document"]["status"] == "COMPLETED"
         assert data["document"]["is_mock_model"] is True
-        assert data["decision_counts"]["ACCEPT"] >= 3
+        assert data["decision_counts"]["ACCEPT"] == 0
+        assert data["decision_counts"]["SEND_FOR_REVIEW"] >= 3
 
         res = client.get(f"/api/v1/documents/{doc_id}/results")
         assert res.status_code == 200

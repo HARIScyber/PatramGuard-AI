@@ -19,8 +19,11 @@ from backend.verification.field_validator import (
     validate_cross_fields,
     validate_field_format,
 )
-from backend.verification.independent_reader import independent_read_field
-from backend.verification.ocr_reader import detect_ocr_engine
+from backend.verification.independent_reader import (
+    extract_field_value_from_text,
+    independent_read_field,
+)
+from backend.verification.ocr_reader import detect_ocr_engine, read_image_with_ocr
 
 
 class VerificationAgent:
@@ -40,12 +43,8 @@ class VerificationAgent:
         cross_errors_map = validate_cross_fields(fields)
         page_img_map = {int(p["page_number"]): Path(p["image_path"]) for p in pages}
         crops_dir = self.settings.storage_path / "crops"
-        ocr_status = detect_ocr_engine(self.settings.ocr_engine)
-        ocr_engine_label = (
-            f"{ocr_status.engine}:{ocr_status.version}"
-            if ocr_status.available
-            else "pymupdf_native_text (no external OCR installed)"
-        )
+        ocr_status = detect_ocr_engine(self.settings.ocr_engine, self.settings.ocr_tesseract_command)
+        ocr_engine_label = f"{ocr_status.engine}:{ocr_status.version}"
 
         outcomes: List[VerificationOutcome] = []
         for idx, field in enumerate(fields):
@@ -91,17 +90,110 @@ class VerificationAgent:
             if crop_res.get("note"):
                 notes.append(crop_res["note"])
 
+            # 7. Actual independent OCR execution. OCR metadata is kept
+            # separate from the native text reader so agreement is never
+            # overstated when both paths share a PDF text layer.
+            ocr_source_path = crop_res.get("crop_image_path") or page_img_map.get(field.page_number)
+            ocr_source_kind = "field_crop" if crop_res.get("crop_image_path") else "page_image"
+            ocr_result = (
+                read_image_with_ocr(
+                    Path(ocr_source_path),
+                    self.settings.ocr_engine,
+                    timeout_seconds=self.settings.ocr_timeout_seconds,
+                    tesseract_command=self.settings.ocr_tesseract_command,
+                )
+                if ocr_source_path
+                else None
+            )
+            ocr_value = None
+            ocr_agreement = None
+            ocr_status_code = "NO_SOURCE"
+            ocr_error = None
+            ocr_error_code = None
+            ocr_available = False
+            ocr_executed = False
+            ocr_text = ""
+            if ocr_result is not None:
+                ocr_available = ocr_result.available
+                ocr_error = ocr_result.error
+                ocr_error_code = ocr_result.error_code or ("OCR_UNAVAILABLE" if not ocr_result.available else "OCR_FAILURE" if ocr_result.error else None)
+                ocr_text = ocr_result.text[:20000]
+                if not ocr_result.available:
+                    ocr_status_code = "UNAVAILABLE"
+                elif ocr_result.error:
+                    ocr_status_code = "FAILED"
+                else:
+                    ocr_executed = True
+                    ocr_value = extract_field_value_from_text(field.field_name, ocr_result.text)
+                    if not ocr_result.text.strip():
+                        ocr_status_code = "NO_OUTPUT"
+                    else:
+                        ocr_status_code = "EXECUTED"
+                    if field.value and ocr_value:
+                        ocr_agreement = similarity_ratio(field.value, ocr_value)
+                    elif ocr_value is not None:
+                        ocr_agreement = 0.0
+                if ocr_status_code == "UNAVAILABLE":
+                    notes.append(f"Independent OCR unavailable: {ocr_error or 'no supported engine installed.'}")
+                elif ocr_status_code == "FAILED":
+                    notes.append(f"Independent OCR failed: {ocr_error or 'unknown OCR failure.'}")
+                elif ocr_status_code == "NO_OUTPUT":
+                    notes.append("Independent OCR executed but returned no text.")
+
+                if ocr_result.text.strip() and not ev_grounded:
+                    ev_grounded, ev_overlap, ocr_evidence_notes = check_evidence_grounding(
+                        field,
+                        pages,
+                        additional_text=ocr_result.text,
+                    )
+                    notes.extend(ocr_evidence_notes)
+
+            native_agreement = ind_agree
+            selected_value = ind_val
+            selected_method = ind_method
+            selected_shared_model = shared_model
+            selected_agreement = ind_agree
+            if ocr_executed and ocr_value is not None:
+                selected_value = ocr_value
+                selected_method = f"ocr:{ocr_result.engine}"
+                selected_shared_model = False
+                selected_agreement = ocr_agreement or 0.0
+
             outcomes.append(
                 VerificationOutcome(
-                    independent_value=ind_val,
-                    independent_method=ind_method,
+                    independent_value=selected_value,
+                    independent_method=selected_method,
+                    native_reader_value=ind_val,
+                    native_reader_method=ind_method,
+                    native_reader_agreement=native_agreement,
                     verifier_model_id="deterministic:pymupdf_regex_v1",
                     verifier_model_revision="local",
-                    ocr_engine=ocr_engine_label,
-                    evidence_source="pdf_text_and_spatial_clip" if document_path.suffix.lower() == ".pdf" else "raster_image_no_ocr",
-                    shared_model=shared_model,
-                    correlated_error_limitation=limitation,
-                    independent_agreement=ind_agree,
+                    ocr_engine=(
+                        f"{ocr_result.engine}:{ocr_result.version}"
+                        if ocr_result is not None
+                        else ocr_engine_label
+                    ),
+                    ocr_engine_version=ocr_result.version if ocr_result is not None else ocr_status.version,
+                    ocr_text=ocr_text,
+                    ocr_value=ocr_value,
+                    ocr_agreement=ocr_agreement,
+                    ocr_available=ocr_available,
+                    ocr_executed=ocr_executed,
+                    ocr_execution_status=ocr_status_code,
+                    ocr_error=ocr_error,
+                    ocr_error_code=ocr_error_code,
+                    ocr_source=ocr_source_kind if ocr_result is not None else None,
+                    ocr_source_page=field.page_number if ocr_result is not None else None,
+                    ocr_source_crop_path=str(crop_res.get("crop_image_path")) if crop_res.get("crop_image_path") else None,
+                    ocr_unavailable_policy=self.settings.ocr_unavailable_policy,
+                    evidence_source=(
+                        "pdf_text_spatial_clip_and_ocr"
+                        if ocr_executed and document_path.suffix.lower() == ".pdf"
+                        else ("raster_image_and_ocr" if ocr_executed else "pdf_text_and_spatial_clip" if document_path.suffix.lower() == ".pdf" else "raster_image_no_ocr")
+                    ),
+                    shared_model=selected_shared_model,
+                    correlated_error_limitation=None if ocr_executed else limitation,
+                    independent_agreement=selected_agreement,
                     crop_value=crop_res.get("crop_value"),
                     crop_agreement=crop_res.get("crop_agreement"),
                     crop_image_path=crop_res.get("crop_image_path"),

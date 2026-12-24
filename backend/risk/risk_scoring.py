@@ -44,6 +44,17 @@ def compute_field_risk(
                 f"Low independent agreement ({verification.independent_agreement:.2f})"
             )
 
+    if verification.ocr_executed:
+        if verification.ocr_value is None or verification.ocr_agreement is None:
+            disagreement_risk = max(disagreement_risk, 0.75)
+            factors.append("OCR executed but could not produce a comparable field value")
+        elif verification.ocr_agreement < thresholds.min_independent_agreement:
+            disagreement_risk = max(disagreement_risk, round(1.0 - verification.ocr_agreement, 3))
+            factors.append(f"OCR disagreement ({verification.ocr_agreement:.2f})")
+    elif verification.ocr_execution_status in {"UNAVAILABLE", "FAILED", "NO_OUTPUT", "NO_SOURCE"} and verification.ocr_unavailable_policy in {"review", "abstain"}:
+        disagreement_risk = max(disagreement_risk, 0.75)
+        factors.append(f"OCR unavailable under safe policy ({verification.ocr_execution_status})")
+
     # 3. Crop verification risk
     if verification.crop_agreement is None:
         crop_risk = 0.25  # Mild uncertainty when bbox/crop unavailable

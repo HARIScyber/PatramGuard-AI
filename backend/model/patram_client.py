@@ -23,7 +23,11 @@ from typing import Any, Dict, List, Optional
 import httpx
 
 from backend.config import Settings, get_settings
-from backend.model.inference import build_isolated_prompt, parse_patram_json_response
+from backend.model.inference import (
+    InvalidModelResponseError,
+    build_isolated_prompt,
+    parse_patram_json_response_strict,
+)
 from backend.model.mock_model import MOCK_MODEL_NAME, extract_with_mock_heuristic
 from backend.model.model_loader import inspect_patram_readiness
 from backend.schemas.models import ExecutionMode, ExtractionTask, ModelHardwareReport
@@ -45,6 +49,7 @@ class ModelAdapterError(RuntimeError):
         retryable: bool = False,
         request_id: Optional[str] = None,
         http_status: Optional[int] = None,
+        model_state: str = "MODEL_FAILED",
     ) -> None:
         super().__init__(message)
         self.error_code = error_code
@@ -52,6 +57,7 @@ class ModelAdapterError(RuntimeError):
         self.retryable = retryable
         self.request_id = request_id or uuid.uuid4().hex[:12]
         self.http_status = http_status
+        self.model_state = model_state
 
 
 class BasePatramAdapter(ABC):
@@ -96,6 +102,10 @@ class MockTestOnlyAdapter(BasePatramAdapter):
     @property
     def is_mock(self) -> bool:
         return True
+
+    @property
+    def model_state(self) -> str:
+        return "MODEL_UNAVAILABLE"
 
     def extract(
         self,
@@ -146,6 +156,10 @@ class VLLMEndpointAdapter(BasePatramAdapter):
     def is_mock(self) -> bool:
         return False
 
+    @property
+    def model_state(self) -> str:
+        return "MODEL_READY" if self._settings.patram_endpoint_url else "MODEL_UNAVAILABLE"
+
     def _timeout(self) -> httpx.Timeout:
         return httpx.Timeout(
             connect=min(self.CONNECT_TIMEOUT_SECONDS, float(self._settings.patram_timeout_seconds)),
@@ -169,9 +183,17 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                     return {"ready": False, "reason": f"Auth rejected (HTTP {r.status_code})", "http_status": r.status_code}
                 r.raise_for_status()
                 models = [m.get("id") for m in r.json().get("data", [])]
-                return {"ready": True, "models": models, "target_model": self._settings.patram_model_id}
+                if self._settings.patram_model_id not in models:
+                    return {
+                        "ready": False,
+                        "reason": "Configured model identifier is not advertised by the endpoint.",
+                        "models": models,
+                        "target_model": self._settings.patram_model_id,
+                        "model_state": "MODEL_UNAVAILABLE",
+                    }
+                return {"ready": True, "models": models, "target_model": self._settings.patram_model_id, "model_state": "MODEL_READY"}
         except Exception as exc:
-            return {"ready": False, "reason": f"Endpoint unreachable: {exc}"}
+            return {"ready": False, "reason": f"Endpoint unreachable: {type(exc).__name__}", "model_state": "MODEL_UNAVAILABLE"}
 
     def extract(
         self,
@@ -189,6 +211,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                 error_code="ENDPOINT_MISSING",
                 retryable=False,
                 request_id=req_id,
+                model_state="MODEL_UNAVAILABLE",
             )
 
         t0 = time.perf_counter()
@@ -243,6 +266,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                             retryable=False,
                             request_id=req_id,
                             http_status=resp.status_code,
+                            model_state="MODEL_UNAVAILABLE",
                         )
                     if resp.status_code in TRANSIENT_HTTP_STATUS:
                         code = "RATE_LIMITED" if resp.status_code == 429 else "TRANSIENT_SERVICE_ERROR"
@@ -256,6 +280,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                             retryable=True,
                             request_id=req_id,
                             http_status=resp.status_code,
+                            model_state="MODEL_FAILED",
                         )
                     resp.raise_for_status()
                     body = resp.json()
@@ -272,6 +297,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                     error_code="INFERENCE_TIMEOUT",
                     retryable=True,
                     request_id=req_id,
+                    model_state="INFERENCE_TIMEOUT",
                 ) from exc
             except httpx.TransportError as exc:
                 if attempt < self.MAX_RETRIES:
@@ -283,6 +309,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                     error_code="ENDPOINT_UNREACHABLE",
                     retryable=True,
                     request_id=req_id,
+                    model_state="MODEL_UNAVAILABLE",
                 ) from exc
             except (httpx.HTTPStatusError, ValueError) as exc:
                 raise ModelAdapterError(
@@ -290,6 +317,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                     error_code="INVALID_MODEL_RESPONSE",
                     retryable=False,
                     request_id=req_id,
+                    model_state="INVALID_MODEL_RESPONSE",
                 ) from exc
 
         try:
@@ -304,7 +332,16 @@ class VLLMEndpointAdapter(BasePatramAdapter):
                 request_id=req_id,
             ) from exc
 
-        fields = parse_patram_json_response(raw_text)
+        try:
+            fields = parse_patram_json_response_strict(raw_text)
+        except InvalidModelResponseError as exc:
+            raise ModelAdapterError(
+                f"Invalid Patram response: {exc}",
+                error_code="INVALID_MODEL_RESPONSE",
+                retryable=False,
+                request_id=req_id,
+                model_state="INVALID_MODEL_RESPONSE",
+            ) from exc
         return {
             "request_id": req_id,
             "model_name": self.model_name,
@@ -316,6 +353,7 @@ class VLLMEndpointAdapter(BasePatramAdapter):
             "fields": fields,
             "raw_response": raw_text,
             "abstention_detected": any(f.model_abstained for f in fields),
+            "model_state": "MODEL_READY",
             "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
         }
 
@@ -327,6 +365,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
         self._settings = settings
         self._processor = None
         self._model = None
+        self._model_state = "MODEL_UNAVAILABLE"
 
     @property
     def model_name(self) -> str:
@@ -340,20 +379,28 @@ class TransformersPatramAdapter(BasePatramAdapter):
     def is_mock(self) -> bool:
         return False
 
+    @property
+    def model_state(self) -> str:
+        return self._model_state
+
     def _lazy_load(self, req_id: str) -> None:
         if self._model is not None and self._processor is not None:
+            self._model_state = "MODEL_READY"
             return
+        self._model_state = "MODEL_LOADING"
         readiness = inspect_patram_readiness(self._settings)
         if not readiness.can_run_local_bf16:
+            self._model_state = "MODEL_UNAVAILABLE"
             raise ModelAdapterError(
                 "Local Patram 1.5 - 7B cannot load (no silent fallback): " + "; ".join(readiness.blocker_reasons),
                 error_code="HARDWARE_OR_AUTH_BLOCKED",
                 details={"blockers": readiness.blocker_reasons},
                 retryable=False,
                 request_id=req_id,
+                model_state="MODEL_UNAVAILABLE",
             )
         import torch  # type: ignore
-        from transformers import AutoModelForCausalLM, AutoProcessor  # type: ignore
+        from transformers import AutoModelForImageTextToText, AutoProcessor  # type: ignore
 
         token = self._settings.effective_hf_token or None
         try:
@@ -363,7 +410,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
                 trust_remote_code=self._settings.patram_trust_remote_code,
                 token=token,
             )
-            self._model = AutoModelForCausalLM.from_pretrained(
+            self._model = AutoModelForImageTextToText.from_pretrained(
                 self._settings.patram_model_id,
                 revision=self._settings.patram_model_revision,
                 trust_remote_code=self._settings.patram_trust_remote_code,
@@ -372,12 +419,15 @@ class TransformersPatramAdapter(BasePatramAdapter):
                 token=token,
             )
         except Exception as exc:
+            self._model_state = "MODEL_FAILED"
             raise ModelAdapterError(
                 f"Failed to load {self._settings.patram_model_id}@{self._settings.patram_model_revision}: {exc}",
                 error_code="MODEL_LOAD_FAILED",
                 retryable=False,
                 request_id=req_id,
+                model_state="MODEL_FAILED",
             ) from exc
+        self._model_state = "MODEL_READY"
 
     def extract(
         self,
@@ -413,7 +463,16 @@ class TransformersPatramAdapter(BasePatramAdapter):
         raw_text = self._processor.batch_decode(
             output_ids[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
         )[0]
-        fields = parse_patram_json_response(raw_text)
+        try:
+            fields = parse_patram_json_response_strict(raw_text)
+        except InvalidModelResponseError as exc:
+            raise ModelAdapterError(
+                f"Invalid Patram response: {exc}",
+                error_code="INVALID_MODEL_RESPONSE",
+                retryable=False,
+                request_id=req_id,
+                model_state="INVALID_MODEL_RESPONSE",
+            ) from exc
         return {
             "request_id": req_id,
             "model_name": self.model_name,
@@ -425,6 +484,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
             "fields": fields,
             "raw_response": raw_text,
             "abstention_detected": any(f.model_abstained for f in fields),
+            "model_state": "MODEL_READY",
             "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
         }
 
@@ -457,6 +517,11 @@ class PatramClient:
             "active_mode": self.readiness.active_mode,
             "is_mock": self.adapter.is_mock,
             "real_patram_inference": (not self.adapter.is_mock) and self.readiness.real_patram_inference,
+            "model_state": (
+                "MODEL_UNAVAILABLE"
+                if self.adapter.is_mock or not self.readiness.real_patram_inference
+                else getattr(self.adapter, "model_state", "MODEL_READY")
+            ),
             "hardware": self.readiness.model_dump(),
         }
 

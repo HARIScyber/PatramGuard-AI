@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.api import (
+    auth_routes,
     document_routes,
     evaluation_routes,
     extraction_routes,
@@ -20,13 +21,17 @@ from backend.api import (
 from backend.config import get_settings
 from backend.database.models import init_db
 from backend.model.patram_client import ModelAdapterError, PatramClient
+from backend.processing.errors import DocumentProcessingError
+from backend.security.resource_controls import ProcessingTimeoutError
 from backend.utils.logging_utils import configure_safe_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_safe_logging()
-    get_settings().ensure_storage_dirs()
+    settings = get_settings()
+    settings.validate_runtime_security()
+    settings.ensure_storage_dirs()
     init_db()
     yield
 
@@ -60,6 +65,29 @@ def create_app() -> FastAPI:
                 "message": str(exc),
                 "details": exc.details,
                 "silent_fallback": False,
+                "model_state": exc.model_state,
+            },
+        )
+
+    @app.exception_handler(DocumentProcessingError)
+    async def document_processing_error_handler(request: Request, exc: DocumentProcessingError):
+        return JSONResponse(
+            status_code=exc.http_status,
+            content={
+                "error_code": exc.error_code,
+                "message": exc.message,
+                "details": exc.details,
+            },
+        )
+
+    @app.exception_handler(ProcessingTimeoutError)
+    async def processing_timeout_error_handler(request: Request, exc: ProcessingTimeoutError):
+        return JSONResponse(
+            status_code=504,
+            content={
+                "error_code": "PROCESSING_TIMEOUT",
+                "message": "Document processing exceeded the configured time limit.",
+                "details": {},
             },
         )
 
@@ -72,6 +100,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(document_routes.router)
+    app.include_router(auth_routes.router)
     app.include_router(extraction_routes.router)
     app.include_router(verification_routes.router)
     app.include_router(review_routes.router)

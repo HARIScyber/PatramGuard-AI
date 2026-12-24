@@ -91,9 +91,25 @@ class RawExtractedField(BaseModel):
 class VerificationOutcome(BaseModel):
     independent_value: Optional[str] = None
     independent_method: str = "pymupdf_text_layout"
+    native_reader_value: Optional[str] = None
+    native_reader_method: Optional[str] = None
+    native_reader_agreement: Optional[float] = None
     verifier_model_id: str = "deterministic:pymupdf_regex_v1"
     verifier_model_revision: str = "local"
     ocr_engine: str = "pymupdf_native_text"
+    ocr_engine_version: str = "n/a"
+    ocr_text: str = ""
+    ocr_value: Optional[str] = None
+    ocr_agreement: Optional[float] = None
+    ocr_available: bool = False
+    ocr_executed: bool = False
+    ocr_execution_status: str = "NOT_REQUESTED"
+    ocr_error: Optional[str] = None
+    ocr_error_code: Optional[str] = None
+    ocr_source: Optional[str] = None
+    ocr_source_page: Optional[int] = None
+    ocr_source_crop_path: Optional[str] = None
+    ocr_unavailable_policy: str = "allow_native"
     evidence_source: str = "document_text_layer"
     shared_model: bool = False
     correlated_error_limitation: Optional[str] = None
@@ -169,6 +185,18 @@ class ReviewDecisionRequest(BaseModel):
     corrected_value: Optional[str] = None
     reviewer_name: str = Field(default="reviewer", min_length=1, max_length=120)
     notes: str = Field(default="", max_length=2000)
+
+
+class CredentialIssueRequest(BaseModel):
+    subject_id: str = Field(..., min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.:@-]+$")
+    role: str = Field(..., pattern="^(user|reviewer|administrator)$")
+    expires_in_seconds: Optional[int] = Field(default=86_400, ge=60, le=31_536_000)
+    label: Optional[str] = Field(default=None, max_length=160)
+    display_name: Optional[str] = Field(default=None, max_length=160)
+
+
+class UserStatusRequest(BaseModel):
+    status: str = Field(..., pattern="^(active|disabled)$")
 
 
 class ExtractRequest(BaseModel):

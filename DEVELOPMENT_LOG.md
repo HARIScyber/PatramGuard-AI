@@ -78,6 +78,16 @@
 - Added `tests/test_phase5.py` (all 7 verification scenarios + OCR + Wilson CIs). Total pytest: **43/43 passed**.
 - Bandit (`-ll`): 0 issues. Secret scan: 0 findings. `verify_real_patram`: `STATUS: BLOCKED` (honest).
 
+## Phase 6: Repository Discovery and Security Hardening (2026-12-24)
+
+- Re-inspected branch `phase5/ocr-verification-and-ci` at SHA `b48bc985fdcd13d6752f7286f55dfaf8e2219999`; working tree was clean before changes.
+- Added `docs/PHASE0_REPOSITORY_DISCOVERY.md` with the current architecture, confirmed gaps, and external blockers.
+- Added bounded chunked upload reads with incremental SHA-256 hashing, MIME checks, and configurable PDF/image resource limits.
+- Made production authentication fail closed and added separate user, reviewer, and administrator key policies. Protected review listing, evaluation, dashboard, prompt testing, security events, and deletion routes.
+- Added `.github/workflows/ci.yml` for backend tests/security checks and frontend type-check/build. No remote GitHub Actions run has been verified.
+- Added dependency-security documentation without claiming unavailable `bandit`/`pip-audit` results.
+- Focused security/quarantine tests: **16 passed**. Full pytest suite: **53 passed**, one existing FastAPI/httpx deprecation warning.
+
 
 ## Finalization Pass: Configurable OCR, PROJECT_STATUS & Push (2026-12-24 01:52 IST)
 - Added `OCR_ENGINE` configuration (`auto | paddleocr | rapidocr_onnxruntime | tesseract | none`) in `backend/config.py`, `.env.example`, `backend/verification/ocr_reader.py`, `backend/agents/verification_agent.py`, and exposed it in `GET /api/v1/system/status`.

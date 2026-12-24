@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from io import BytesIO
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -37,11 +38,16 @@ SUSPICIOUS_PDF_TOKENS: List[Tuple[bytes, str]] = [
 @dataclass
 class ValidationResult:
     valid: bool
+    error_code: str = "INVALID_DOCUMENT"
     detected_type: str = "unknown"
     issues: List[str] = field(default_factory=list)
     pdf_flags: List[str] = field(default_factory=list)
     sha256: str = ""
     size_bytes: int = 0
+
+
+class UploadTooLargeError(ValueError):
+    """Raised when a request exceeds the configured upload bound."""
 
 
 def sanitize_filename(filename: str) -> str:
@@ -62,26 +68,60 @@ def compute_sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+async def read_upload_bounded(upload_file, max_bytes: int, chunk_size: int = 1024 * 1024) -> Tuple[bytes, str]:
+    """Read an upload in bounded chunks and hash it as it arrives.
+
+    The file is not persisted until this function completes, so an oversized or
+    interrupted request cannot become a processable partial document.
+    """
+    digest = hashlib.sha256()
+    chunks: List[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload_file.read(chunk_size)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise UploadTooLargeError(f"Upload exceeds the configured limit of {max_bytes} bytes.")
+        digest.update(chunk)
+        chunks.append(chunk)
+    return b"".join(chunks), digest.hexdigest()
+
+
 def validate_upload(
     filename: str,
     content: bytes,
     settings: Settings,
+    content_type: str | None = None,
 ) -> ValidationResult:
     issues: List[str] = []
     pdf_flags: List[str] = []
     size_bytes = len(content)
     ext = Path(filename).suffix.lower()
+    error_code = "INVALID_DOCUMENT"
 
     if size_bytes == 0:
         return ValidationResult(valid=False, issues=["Uploaded file is empty."], size_bytes=0)
 
     if size_bytes > settings.max_upload_bytes:
+        error_code = "DOCUMENT_TOO_LARGE"
         issues.append(
             f"File size ({size_bytes / (1024*1024):.2f} MB) exceeds limit ({settings.max_upload_size_mb} MB)."
         )
 
     if ext not in settings.allowed_extension_list:
+        error_code = "UNSUPPORTED_FORMAT"
         issues.append(f"Unsupported extension '{ext}'. Allowed: {', '.join(settings.allowed_extension_list)}.")
+
+    expected_mimes = {
+        ".pdf": {"application/pdf"},
+        ".png": {"image/png"},
+        ".jpg": {"image/jpeg"},
+        ".jpeg": {"image/jpeg"},
+    }
+    if content_type and ext in expected_mimes and content_type.lower() not in expected_mimes[ext]:
+        issues.append(f"MIME type '{content_type}' does not match extension '{ext}'.")
 
     # Magic-byte check
     detected = "unknown"
@@ -113,8 +153,46 @@ def validate_upload(
         if b"/Encrypt" in content:
             pdf_flags.append("PDF_ENCRYPTED")
 
+    # Inspect dimensions/page count without fully decoding raster pixels. These
+    # checks prevent decompression bombs and unexpectedly expensive documents.
+    if detected in (".png", ".jpg", ".jpeg"):
+        try:
+            from PIL import Image
+
+            with Image.open(BytesIO(content)) as image:
+                width, height = image.size
+            if width > settings.max_image_width or height > settings.max_image_height:
+                issues.append(
+                    f"Image dimensions {width}x{height} exceed the configured limit "
+                    f"of {settings.max_image_width}x{settings.max_image_height}."
+                )
+            if width * height > settings.max_decoded_pixels:
+                issues.append("Image decoded pixel count exceeds the configured safety limit.")
+        except Exception as exc:
+            issues.append(f"Image structure could not be validated safely: {type(exc).__name__}.")
+    elif detected == ".pdf":
+        try:
+            import pymupdf as fitz
+
+            with fitz.open(stream=content, filetype="pdf") as pdf:
+                if len(pdf) > settings.max_pdf_pages:
+                    issues.append(
+                        f"PDF page count ({len(pdf)}) exceeds the configured limit of {settings.max_pdf_pages}."
+                    )
+        except ModuleNotFoundError:
+            # The processing stage will report an explicit dependency error;
+            # do not reject otherwise security-scanned uploads at this gate.
+            pass
+        except Exception:
+            # Keep active-content signatures authoritative so the security gate
+            # can quarantine suspicious PDFs even when their structure is also
+            # malformed. Clean malformed PDFs are rejected at upload time.
+            if not pdf_flags:
+                issues.append("PDF structure could not be validated safely.")
+
     return ValidationResult(
         valid=len(issues) == 0,
+        error_code=error_code,
         detected_type=detected,
         issues=issues,
         pdf_flags=sorted(set(pdf_flags)),

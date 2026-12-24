@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 
 from backend.config import get_settings
 from backend.processing.image_preprocessing import (
@@ -13,7 +14,10 @@ from backend.processing.image_preprocessing import (
     preprocess_document_image,
 )
 from backend.processing.ingestion import sanitize_filename, validate_upload
-from backend.processing.pdf_processor import extract_image_page, extract_pdf_pages
+from backend.processing.pdf_processor import TupleResult, extract_image_page, extract_pdf_pages
+from backend.processing.errors import DocumentProcessingError
+from backend.agents.understanding_agent import UnderstandingAgent
+from backend.config import Settings
 from backend.processing.quality_assessment import assess_page_quality
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -73,3 +77,15 @@ def test_raster_image_ingestion(tmp_path: Path):
     res = extract_image_page(img, tmp_path / "pages", "doc_img")
     assert len(res.pages) == 1
     assert res.pages[0].width > 0
+
+
+def test_empty_pdf_is_a_structured_invalid_document(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "empty.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4\n%%EOF")
+    with pytest.raises(DocumentProcessingError) as error, pytest.MonkeyPatch.context() as patcher:
+        patcher.setattr(
+            "backend.agents.understanding_agent.extract_pdf_pages",
+            lambda *_args, **_kwargs: TupleResult(pages=[], metadata={}),
+        )
+        UnderstandingAgent(Settings(storage_root=str(tmp_path))).analyze_document(pdf_path, "doc_empty_pdf")
+    assert error.value.error_code == "INVALID_DOCUMENT"

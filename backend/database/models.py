@@ -28,6 +28,7 @@ class DocumentRecord(Base):
     __tablename__ = "documents"
 
     document_id = Column(String(64), primary_key=True, index=True)
+    owner_id = Column(String(128), nullable=True, index=True)
     filename = Column(String(255), nullable=False)
     content_type = Column(String(64), default="application/octet-stream")
     file_path = Column(Text, nullable=False)
@@ -53,6 +54,48 @@ class DocumentRecord(Base):
     fields = relationship("ExtractedFieldRecord", back_populates="document", cascade="all, delete-orphan")
     security_events = relationship("SecurityEventRecord", back_populates="document", cascade="all, delete-orphan")
     audit_logs = relationship("AuditLogRecord", back_populates="document", cascade="all, delete-orphan")
+
+
+class UserAccountRecord(Base):
+    __tablename__ = "user_accounts"
+
+    user_id = Column(String(128), primary_key=True, index=True)
+    role = Column(String(32), nullable=False, index=True)
+    status = Column(String(32), nullable=False, default="active", index=True)
+    display_name = Column(String(160), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    credentials = relationship("CredentialRecord", back_populates="user", cascade="all, delete-orphan")
+
+
+class CredentialRecord(Base):
+    __tablename__ = "credentials"
+
+    credential_id = Column(String(64), primary_key=True, index=True)
+    user_id = Column(String(128), ForeignKey("user_accounts.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String(32), nullable=False, index=True)
+    token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    token_prefix = Column(String(24), nullable=False)
+    label = Column(String(160), nullable=True)
+    expires_at = Column(DateTime, nullable=True, index=True)
+    revoked_at = Column(DateTime, nullable=True, index=True)
+    last_used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("UserAccountRecord", back_populates="credentials")
+
+
+class AuthenticationEventRecord(Base):
+    __tablename__ = "authentication_events"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String(128), nullable=True, index=True)
+    credential_id = Column(String(64), nullable=True, index=True)
+    action = Column(String(64), nullable=False, index=True)
+    success = Column(Boolean, nullable=False, default=False)
+    reason = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
 class PageRecord(Base):
@@ -109,6 +152,7 @@ class ReviewItemRecord(Base):
     document_id = Column(String(64), ForeignKey("documents.document_id", ondelete="CASCADE"), index=True)
     field_id = Column(String(64), ForeignKey("extracted_fields.field_id", ondelete="CASCADE"), unique=True)
     field_name = Column(String(128), nullable=False)
+    assigned_reviewer_id = Column(String(128), nullable=True, index=True)
     model_value = Column(Text, nullable=True)
     model_decision = Column(String(32), nullable=False)
     independent_value = Column(Text, nullable=True)
@@ -209,6 +253,12 @@ def init_db() -> None:
                 conn.execute(
                     text(f"ALTER TABLE {table} ADD COLUMN execution_mode VARCHAR(64) DEFAULT 'heuristic_test_only'")
                 )
+        document_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(documents)")).fetchall()}
+        if "owner_id" not in document_cols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN owner_id VARCHAR(128)"))
+        review_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(review_items)")).fetchall()}
+        if "assigned_reviewer_id" not in review_cols:
+            conn.execute(text("ALTER TABLE review_items ADD COLUMN assigned_reviewer_id VARCHAR(128)"))
 
 
 def get_db():

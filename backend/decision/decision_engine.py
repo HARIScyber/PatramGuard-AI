@@ -37,6 +37,21 @@ def make_field_decision(
         reasons.append("Value is missing, unreadable, or the model explicitly abstained.")
         return DecisionStatus.ABSTAIN, codes, reasons
 
+    if (
+        not verification.ocr_executed
+        and verification.ocr_execution_status in {"UNAVAILABLE", "FAILED", "NO_OUTPUT", "NO_SOURCE"}
+        and verification.ocr_unavailable_policy in {"review", "abstain"}
+    ):
+        code = "OCR_UNAVAILABLE_SAFE_POLICY"
+        reason = (
+            f"Independent OCR status is {verification.ocr_execution_status}; "
+            f"configured safe policy is {verification.ocr_unavailable_policy}."
+        )
+        if verification.ocr_unavailable_policy == "abstain":
+            return DecisionStatus.ABSTAIN, [code], [reason]
+        codes.append(code)
+        reasons.append(reason)
+
     if risk.overall_risk > thresholds.review_risk_max:
         codes.append("RISK_ABOVE_ABSTAIN_THRESHOLD")
         reasons.append(
@@ -63,10 +78,21 @@ def make_field_decision(
     if verification.confusable_chars_detected:
         codes.append("CONFUSABLE_CHARACTERS")
         reasons.append("; ".join(verification.confusable_details))
+    if field.model_reported_confidence is not None and field.model_reported_confidence < 0.5:
+        codes.append("LOW_MODEL_CONFIDENCE")
+        reasons.append(f"Model-reported confidence ({field.model_reported_confidence:.2f}) is below the automatic-acceptance floor.")
     if verification.independent_value is not None and verification.independent_agreement < thresholds.min_independent_agreement:
         codes.append("VERIFICATION_DISAGREEMENT")
         reasons.append(
             f"Independent reader disagreed (agreement={verification.independent_agreement:.2f} < {thresholds.min_independent_agreement:.2f})."
+        )
+    if verification.ocr_executed and verification.ocr_value is None:
+        codes.append("OCR_FIELD_NOT_LOCATED")
+        reasons.append("Independent OCR executed but could not locate the requested field.")
+    if verification.ocr_executed and verification.ocr_agreement is not None and verification.ocr_agreement < thresholds.min_independent_agreement:
+        codes.append("OCR_DISAGREEMENT")
+        reasons.append(
+            f"OCR disagreed with the extracted value (agreement={verification.ocr_agreement:.2f} < {thresholds.min_independent_agreement:.2f})."
         )
     if verification.crop_agreement is not None and verification.crop_agreement < thresholds.min_crop_agreement:
         codes.append("CROP_VERIFICATION_MISMATCH")

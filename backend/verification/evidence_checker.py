@@ -43,6 +43,7 @@ def similarity_ratio(a: Optional[str], b: Optional[str]) -> float:
 def check_evidence_grounding(
     field: RawExtractedField,
     page_texts: List[Dict[str, Any]],
+    additional_text: Optional[str] = None,
 ) -> Tuple[bool, float, List[str]]:
     """Verify extracted value appears in actual document text and check multi-page contradictions."""
     notes: List[str] = []
@@ -59,8 +60,9 @@ def check_evidence_grounding(
         all_text += "\n" + txt
         if int(p.get("page_number", 1)) == field.page_number:
             target_page_text = txt
+    if additional_text:
+        target_page_text = f"{target_page_text}\n{additional_text}"
 
-    ev_norm = normalize_text(field.evidence_text)
     page_norm = normalize_text(target_page_text)
     all_norm = normalize_text(all_text)
 
@@ -75,10 +77,6 @@ def check_evidence_grounding(
         overlap = 0.85
         grounded = True
         notes.append(f"Value found on a different page than reported page {field.page_number}.")
-    elif val_norm in ev_norm:
-        overlap = 0.72
-        grounded = True
-        notes.append("Value matches supplied evidence snippet but not exact page text.")
     else:
         tokens = [t for t in re.findall(r"[a-z0-9]+", val_norm) if len(t) > 1]
         if tokens:
@@ -88,7 +86,7 @@ def check_evidence_grounding(
             overlap = 0.0
         grounded = overlap >= 0.8
         if not grounded:
-            notes.append(f"Weak evidence grounding (token overlap={overlap:.2f}).")
+            notes.append(f"Weak evidence grounding (token overlap={overlap:.2f}); model-supplied evidence was not trusted as source proof.")
 
     return grounded, overlap, notes
 

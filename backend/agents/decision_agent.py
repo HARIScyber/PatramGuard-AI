@@ -51,6 +51,12 @@ class DecisionAgent:
 
             evidence_items: List[EvidenceItem] = []
             if field.evidence_text or field.bbox or ver.crop_image_path:
+                if not ver.evidence_grounded:
+                    evidence_source_type = "unverified_model_claim"
+                elif ver.crop_image_path:
+                    evidence_source_type = "document_text_and_crop"
+                else:
+                    evidence_source_type = "document_text"
                 evidence_items.append(
                     EvidenceItem(
                         evidence_id=f"ev_{uuid.uuid4().hex[:12]}",
@@ -58,7 +64,7 @@ class DecisionAgent:
                         source_text=field.evidence_text or "",
                         bbox=field.bbox,
                         crop_path=ver.crop_image_path,
-                        source_type="document_text_and_crop" if ver.crop_image_path else "document_text",
+                        source_type=evidence_source_type,
                         matched_ratio=ver.evidence_overlap,
                     )
                 )

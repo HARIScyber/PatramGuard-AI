@@ -34,6 +34,15 @@ class Settings(BaseSettings):
 
     api_key: str = ""
     reviewer_api_key: str = ""
+    admin_api_key: str = ""
+    auth_bootstrap_admin_key: str = ""
+    redis_url: str = ""
+    redis_timeout_seconds: float = 1.0
+    require_distributed_controls: bool = False
+    api_user_id: str = "api-user"
+    reviewer_user_id: str = "reviewer"
+    admin_user_id: str = "administrator"
+    auth_required_in_production: bool = True
     quarantine_on_high_risk: bool = True
     enable_clamav: bool = True
     clamav_command: str = "clamscan"
@@ -41,6 +50,21 @@ class Settings(BaseSettings):
     yara_rules_dir: str = str(PROJECT_ROOT / "security_rules")
     enable_prompt_protection: bool = True
     mask_pii_in_logs: bool = True
+
+    # Bounded document-processing resources
+    max_pdf_pages: int = 20
+    max_image_width: int = 10000
+    max_image_height: int = 10000
+    max_decoded_pixels: int = 50_000_000
+    max_processing_seconds: int = 300
+    max_concurrent_document_jobs: int = 2
+    max_queue_length: int = 32
+    max_concurrent_jobs_per_user: int = 1
+    max_queue_jobs_per_user: int = 4
+    rate_limit_window_seconds: int = 60
+    upload_rate_limit_per_minute: int = 30
+    processing_rate_limit_per_minute: int = 10
+    auth_failure_limit_per_minute: int = 20
 
     # Patram 1.5 - 7B model configuration
     patram_mode: str = "auto"  # auto | transformers | vllm_endpoint | mock_test_only
@@ -63,6 +87,9 @@ class Settings(BaseSettings):
 
     # Independent OCR engine preference: auto | paddleocr | rapidocr_onnxruntime | tesseract | none
     ocr_engine: str = "auto"
+    ocr_timeout_seconds: int = 30
+    ocr_tesseract_command: str = "tesseract"
+    ocr_unavailable_policy: str = "review"  # review | abstain | allow_native
 
     @property
     def cors_origin_list(self) -> List[str]:
@@ -91,6 +118,16 @@ class Settings(BaseSettings):
     def ensure_storage_dirs(self) -> None:
         for sub in ("uploads", "pages", "crops", "quarantine", "preprocessed"):
             (self.storage_path / sub).mkdir(parents=True, exist_ok=True)
+
+    def validate_runtime_security(self) -> None:
+        """Fail startup rather than silently running an unsecured production API."""
+        if self.app_env.lower() != "production" or not self.auth_required_in_production:
+            return
+        if not self.auth_bootstrap_admin_key and not self.admin_api_key:
+            raise RuntimeError(
+                "Production authentication is misconfigured; set AUTH_BOOTSTRAP_ADMIN_KEY "
+                "or the legacy ADMIN_API_KEY before starting the service."
+            )
 
 
 @lru_cache(maxsize=1)

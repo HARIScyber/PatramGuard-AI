@@ -34,6 +34,7 @@ def _loads(val: Optional[str], default: Any):
 def create_document(
     db: Session,
     document_id: str,
+    owner_id: Optional[str],
     filename: str,
     content_type: str,
     file_path: str,
@@ -43,6 +44,7 @@ def create_document(
 ) -> DocumentRecord:
     rec = DocumentRecord(
         document_id=document_id,
+        owner_id=owner_id,
         filename=filename,
         content_type=content_type,
         file_path=file_path,
@@ -177,6 +179,7 @@ def save_pipeline_result(
 def serialize_document(doc: DocumentRecord) -> Dict[str, Any]:
     return {
         "document_id": doc.document_id,
+        "owner_id": doc.owner_id,
         "filename": doc.filename,
         "content_type": doc.content_type,
         "sha256": doc.sha256,
@@ -242,6 +245,8 @@ def serialize_review(rec: ReviewItemRecord) -> Dict[str, Any]:
         "reviewer_notes": rec.reviewer_notes,
         "evidence": _loads(fld.evidence_json, []) if fld else [],
         "decision_reasons": _loads(fld.decision_reasons_json, []) if fld else [],
+        "verification": _loads(fld.verification_json, {}) if fld else {},
+        "risk": _loads(fld.risk_json, {}) if fld else {},
         "page_number": fld.page_number if fld else 1,
         "created_at": rec.created_at.isoformat() + "Z" if rec.created_at else None,
         "reviewed_at": rec.reviewed_at.isoformat() + "Z" if rec.reviewed_at else None,

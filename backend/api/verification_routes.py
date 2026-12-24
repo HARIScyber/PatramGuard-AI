@@ -15,20 +15,23 @@ from backend.database.models import DocumentRecord, ExtractedFieldRecord, PageRe
 from backend.database.repository import save_pipeline_result, serialize_document, serialize_field
 from backend.processing.ingestion import validate_upload
 from backend.schemas.models import ExtractionTask
-from backend.security.access_control import verify_api_key
+from backend.security.access_control import Principal, authorize_document_access, get_current_principal
+from backend.security.resource_controls import document_job, enforce_processing_rate
 
 router = APIRouter(prefix="/api/v1", tags=["verification"])
 
 
-@router.post("/documents/{document_id}/verify", dependencies=[Depends(verify_api_key)])
+@router.post("/documents/{document_id}/verify", dependencies=[Depends(get_current_principal)])
 def verify_document(
     document_id: str,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    principal: Principal = Depends(get_current_principal),
 ):
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    authorize_document_access(doc, principal)
     file_path = Path(doc.file_path)
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Stored document file is missing.")
@@ -39,13 +42,15 @@ def verify_document(
         task_enum = ExtractionTask.GENERAL
 
     validation = validate_upload(doc.filename, file_path.read_bytes(), settings)
-    orchestrator = PatramGuardOrchestrator(settings=settings)
-    out = orchestrator.run_pipeline(
-        document_id=doc.document_id,
-        file_path=file_path,
-        validation=validation,
-        task=task_enum,
-    )
+    enforce_processing_rate(principal.credential_id or principal.subject, settings)
+    with document_job(settings, principal.subject):
+        orchestrator = PatramGuardOrchestrator(settings=settings)
+        out = orchestrator.run_pipeline(
+            document_id=doc.document_id,
+            file_path=file_path,
+            validation=validation,
+            task=task_enum,
+        )
     save_pipeline_result(db, doc, out, task=task_enum.value)
 
     rows = db.query(ExtractedFieldRecord).filter(ExtractedFieldRecord.document_id == document_id).all()
@@ -58,11 +63,16 @@ def verify_document(
     }
 
 
-@router.get("/documents/{document_id}/results", dependencies=[Depends(verify_api_key)])
-def get_document_results(document_id: str, db: Session = Depends(get_db)):
+@router.get("/documents/{document_id}/results", dependencies=[Depends(get_current_principal)])
+def get_document_results(
+    document_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    authorize_document_access(doc, principal)
     rows = db.query(ExtractedFieldRecord).filter(ExtractedFieldRecord.document_id == document_id).all()
     fields = [serialize_field(r) for r in rows]
     counts = {
@@ -79,11 +89,16 @@ def get_document_results(document_id: str, db: Session = Depends(get_db)):
     }
 
 
-@router.get("/documents/{document_id}/evidence", dependencies=[Depends(verify_api_key)])
-def get_document_evidence(document_id: str, db: Session = Depends(get_db)):
+@router.get("/documents/{document_id}/evidence", dependencies=[Depends(get_current_principal)])
+def get_document_evidence(
+    document_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    authorize_document_access(doc, principal)
     pages = (
         db.query(PageRecord)
         .filter(PageRecord.document_id == document_id)
@@ -110,6 +125,21 @@ def get_document_evidence(document_id: str, db: Session = Depends(get_db)):
                 "page_number": f.page_number,
                 "independent_value": ver.get("independent_value"),
                 "independent_agreement": ver.get("independent_agreement"),
+                "native_reader_value": ver.get("native_reader_value"),
+                "native_reader_agreement": ver.get("native_reader_agreement"),
+                "ocr_value": ver.get("ocr_value"),
+                "ocr_agreement": ver.get("ocr_agreement"),
+                "ocr_engine": ver.get("ocr_engine"),
+                "ocr_engine_version": ver.get("ocr_engine_version"),
+                "ocr_text": ver.get("ocr_text", ""),
+                "ocr_available": ver.get("ocr_available", False),
+                "ocr_executed": ver.get("ocr_executed", False),
+                "ocr_execution_status": ver.get("ocr_execution_status", "NOT_REQUESTED"),
+                "ocr_error": ver.get("ocr_error"),
+                "ocr_error_code": ver.get("ocr_error_code"),
+                "ocr_source": ver.get("ocr_source"),
+                "ocr_source_page": ver.get("ocr_source_page"),
+                "ocr_source_crop_path": ver.get("ocr_source_crop_path"),
                 "crop_value": ver.get("crop_value"),
                 "crop_agreement": ver.get("crop_agreement"),
                 "crop_url": crop_url,

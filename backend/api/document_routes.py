@@ -31,32 +31,61 @@ from backend.processing.ingestion import (
     ValidationResult,
     generate_document_id,
     sanitize_filename,
+    UploadTooLargeError,
+    read_upload_bounded,
     validate_upload,
 )
 from backend.schemas.models import ExtractionTask, PromptTestRequest
-from backend.security.access_control import resolve_safe_storage_path, verify_api_key
+from backend.security.access_control import (
+    Principal,
+    authorize_document_access,
+    get_admin_principal,
+    get_current_principal,
+    resolve_safe_storage_path,
+    verify_admin_key,
+    verify_api_key,
+)
 from backend.security.privacy import safe_delete_paths
 from backend.security.prompt_protection import detect_prompt_injection
+from backend.security.resource_controls import document_job, enforce_processing_rate, enforce_upload_rate
 
 router = APIRouter(prefix="/api/v1", tags=["documents"])
 
 
-@router.post("/documents/upload", dependencies=[Depends(verify_api_key)])
+def _authorized_document(db: Session, document_id: str, principal: Principal) -> DocumentRecord:
+    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    authorize_document_access(doc, principal)
+    return doc
+
+
+@router.post("/documents/upload", dependencies=[Depends(get_current_principal)])
 async def upload_document(
     file: UploadFile = File(...),
     auto_process: bool = Query(default=False),
     task: ExtractionTask = Query(default=ExtractionTask.GENERAL),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    principal: Principal = Depends(get_current_principal),
 ):
-    raw_bytes = await file.read()
+    enforce_upload_rate(principal.credential_id or principal.subject, settings)
+    try:
+        raw_bytes, upload_sha256 = await read_upload_bounded(file, settings.max_upload_bytes)
+    except UploadTooLargeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail={"error_code": "DOCUMENT_TOO_LARGE", "message": str(exc)},
+        ) from exc
     filename = sanitize_filename(file.filename or "upload.bin")
-    validation = validate_upload(filename, raw_bytes, settings)
+    validation = validate_upload(filename, raw_bytes, settings, file.content_type)
+    validation.sha256 = upload_sha256
 
     if not validation.valid:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
+                "error_code": validation.error_code,
                 "message": "File failed security validation.",
                 "issues": validation.issues,
             },
@@ -70,6 +99,7 @@ async def upload_document(
     doc = create_document(
         db=db,
         document_id=doc_id,
+        owner_id=principal.subject,
         filename=filename,
         content_type=file.content_type or "application/octet-stream",
         file_path=str(save_path),
@@ -79,29 +109,40 @@ async def upload_document(
     )
 
     if auto_process:
-        orchestrator = PatramGuardOrchestrator(settings=settings)
-        out = orchestrator.run_pipeline(
-            document_id=doc.document_id,
-            file_path=save_path,
-            validation=validation,
-            task=task,
-        )
+        enforce_processing_rate(principal.credential_id or principal.subject, settings)
+        with document_job(settings, principal.subject):
+            orchestrator = PatramGuardOrchestrator(settings=settings)
+            out = orchestrator.run_pipeline(
+                document_id=doc.document_id,
+                file_path=save_path,
+                validation=validation,
+                task=task,
+            )
         save_pipeline_result(db, doc, out, task=task.value)
 
     return serialize_document(doc)
 
 
-@router.get("/documents", dependencies=[Depends(verify_api_key)])
-def list_documents(limit: int = Query(default=50, ge=1, le=200), db: Session = Depends(get_db)):
-    rows = db.query(DocumentRecord).order_by(desc(DocumentRecord.created_at)).limit(limit).all()
+@router.get("/documents", dependencies=[Depends(get_current_principal)])
+def list_documents(
+    limit: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    query = db.query(DocumentRecord)
+    if principal.role != "administrator":
+        query = query.filter(DocumentRecord.owner_id == principal.subject)
+    rows = query.order_by(desc(DocumentRecord.created_at)).limit(limit).all()
     return {"documents": [serialize_document(r) for r in rows]}
 
 
-@router.get("/documents/{document_id}", dependencies=[Depends(verify_api_key)])
-def get_document(document_id: str, db: Session = Depends(get_db)):
-    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+@router.get("/documents/{document_id}", dependencies=[Depends(get_current_principal)])
+def get_document(
+    document_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    doc = _authorized_document(db, document_id, principal)
     pages = (
         db.query(PageRecord)
         .filter(PageRecord.document_id == document_id)
@@ -142,8 +183,14 @@ def get_document(document_id: str, db: Session = Depends(get_db)):
     return data
 
 
-@router.get("/documents/{document_id}/pages/{page_number}", dependencies=[Depends(verify_api_key)])
-def get_page_image(document_id: str, page_number: int, db: Session = Depends(get_db)):
+@router.get("/documents/{document_id}/pages/{page_number}", dependencies=[Depends(get_current_principal)])
+def get_page_image(
+    document_id: str,
+    page_number: int,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    _authorized_document(db, document_id, principal)
     page = (
         db.query(PageRecord)
         .filter(PageRecord.document_id == document_id, PageRecord.page_number == page_number)
@@ -154,8 +201,15 @@ def get_page_image(document_id: str, page_number: int, db: Session = Depends(get
     return FileResponse(page.image_path, media_type="image/png")
 
 
-@router.get("/documents/{document_id}/crops/{crop_name}", dependencies=[Depends(verify_api_key)])
-def get_crop_image(document_id: str, crop_name: str, settings: Settings = Depends(get_settings)):
+@router.get("/documents/{document_id}/crops/{crop_name}", dependencies=[Depends(get_current_principal)])
+def get_crop_image(
+    document_id: str,
+    crop_name: str,
+    settings: Settings = Depends(get_settings),
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    _authorized_document(db, document_id, principal)
     if not crop_name.startswith(document_id):
         raise HTTPException(status_code=403, detail="Crop does not belong to document.")
     target = resolve_safe_storage_path(settings.storage_path / "crops", crop_name)
@@ -164,11 +218,13 @@ def get_crop_image(document_id: str, crop_name: str, settings: Settings = Depend
     return FileResponse(str(target), media_type="image/png")
 
 
-@router.get("/documents/{document_id}/report", dependencies=[Depends(verify_api_key)])
-def download_document_report(document_id: str, db: Session = Depends(get_db)):
-    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+@router.get("/documents/{document_id}/report", dependencies=[Depends(get_current_principal)])
+def download_document_report(
+    document_id: str,
+    db: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+):
+    doc = _authorized_document(db, document_id, principal)
     fields = [
         serialize_field(f)
         for f in db.query(ExtractedFieldRecord).filter(ExtractedFieldRecord.document_id == document_id).all()
@@ -197,15 +253,14 @@ def download_document_report(document_id: str, db: Session = Depends(get_db)):
     )
 
 
-@router.delete("/documents/{document_id}", dependencies=[Depends(verify_api_key)])
+@router.delete("/documents/{document_id}", dependencies=[Depends(get_admin_principal)])
 def delete_document(
     document_id: str,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    principal: Principal = Depends(get_admin_principal),
 ):
-    doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
-    if not doc:
-        raise HTTPException(status_code=404, detail="Document not found.")
+    doc = _authorized_document(db, document_id, principal)
 
     paths = [Path(doc.file_path)]
     if doc.quarantine_path:
@@ -223,7 +278,7 @@ def delete_document(
     return {"deleted": True, "document_id": document_id, "removed_files": removed_files}
 
 
-@router.get("/security/events", dependencies=[Depends(verify_api_key)])
+@router.get("/security/events", dependencies=[Depends(get_admin_principal)])
 def list_security_events(limit: int = Query(default=100, ge=1, le=300), db: Session = Depends(get_db)):
     rows = db.query(SecurityEventRecord).order_by(desc(SecurityEventRecord.created_at)).limit(limit).all()
     return {
@@ -242,6 +297,6 @@ def list_security_events(limit: int = Query(default=100, ge=1, le=300), db: Sess
     }
 
 
-@router.post("/security/prompt-test")
+@router.post("/security/prompt-test", dependencies=[Depends(get_admin_principal)])
 def test_prompt_injection(payload: PromptTestRequest):
     return detect_prompt_injection(payload.text)

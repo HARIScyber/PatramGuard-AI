@@ -14,21 +14,24 @@ from backend.database.models import DocumentRecord, ExtractedFieldRecord, get_db
 from backend.database.repository import save_pipeline_result, serialize_document, serialize_field
 from backend.processing.ingestion import validate_upload
 from backend.schemas.models import ExtractRequest
-from backend.security.access_control import verify_api_key
+from backend.security.access_control import Principal, authorize_document_access, get_current_principal
+from backend.security.resource_controls import document_job, enforce_processing_rate
 
 router = APIRouter(prefix="/api/v1", tags=["extraction"])
 
 
-@router.post("/documents/{document_id}/extract", dependencies=[Depends(verify_api_key)])
+@router.post("/documents/{document_id}/extract", dependencies=[Depends(get_current_principal)])
 def extract_document(
     document_id: str,
     request: Optional[ExtractRequest] = None,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    principal: Principal = Depends(get_current_principal),
 ):
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    authorize_document_access(doc, principal)
 
     file_path = Path(doc.file_path)
     if not file_path.exists():
@@ -37,15 +40,17 @@ def extract_document(
     req = request or ExtractRequest()
     raw = file_path.read_bytes()
     validation = validate_upload(doc.filename, raw, settings)
-    orchestrator = PatramGuardOrchestrator(settings=settings)
-    out = orchestrator.run_pipeline(
-        document_id=doc.document_id,
-        file_path=file_path,
-        validation=validation,
-        task=req.task,
-        question=req.question,
-        requested_fields=req.requested_fields,
-    )
+    enforce_processing_rate(principal.credential_id or principal.subject, settings)
+    with document_job(settings, principal.subject):
+        orchestrator = PatramGuardOrchestrator(settings=settings)
+        out = orchestrator.run_pipeline(
+            document_id=doc.document_id,
+            file_path=file_path,
+            validation=validation,
+            task=req.task,
+            question=req.question,
+            requested_fields=req.requested_fields,
+        )
     save_pipeline_result(db, doc, out, task=req.task.value)
 
     rows = db.query(ExtractedFieldRecord).filter(ExtractedFieldRecord.document_id == document_id).all()

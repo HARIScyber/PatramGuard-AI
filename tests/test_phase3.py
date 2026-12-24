@@ -149,6 +149,7 @@ def test_security_adversarial_suite():
         # Malformed PDF upload
         r_bad = client.post("/api/v1/documents/upload", files={"file": ("bad.pdf", b"NOT_A_PDF", "application/pdf")})
         assert r_bad.status_code == 400
+        assert r_bad.json()["detail"]["error_code"] == "INVALID_DOCUMENT"
 
         # Unauthorized report download when API_KEY configured
         with patch("backend.security.access_control.get_settings", return_value=Settings(api_key="secret123")):

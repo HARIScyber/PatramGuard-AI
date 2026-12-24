@@ -45,19 +45,31 @@ def independent_read_field(
     if not combined.strip():
         return None, "no_text_layer_available", True
 
-    method = "pymupdf_independent_reader"
+    method = "pymupdf_native_text_shared" if primary_is_mock else "pymupdf_independent_reader"
     shared_model = primary_is_mock  # Honest tracking!
 
-    pattern = INDEPENDENT_PATTERNS.get(field.field_name)
-    if pattern:
-        m = re.search(pattern, combined, flags=re.IGNORECASE)
-        if m:
-            return m.group(1).strip(" \t\r\n,;."), method, shared_model
-
-    # Fallback: line-anchored key search
-    label = re.escape(field.field_name.replace("_", " "))
-    m2 = re.search(rf"{label}\s*[:\-]\s*([^\n\r]{{1,100}})", combined, flags=re.IGNORECASE)
-    if m2:
-        return m2.group(1).strip(" \t\r\n,;."), method, shared_model
+    value = extract_field_value_from_text(field.field_name, combined)
+    if value is not None:
+        return value, method, shared_model
 
     return None, method, shared_model
+
+
+def extract_field_value_from_text(field_name: str, text: str) -> Optional[str]:
+    """Extract a field-shaped value from OCR or native text without provenance claims."""
+    if not text or not text.strip():
+        return None
+
+    pattern = INDEPENDENT_PATTERNS.get(field_name)
+    if pattern:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if match:
+            return match.group(1).strip(" \t\r\n,;.")
+
+    # Fallback: line-anchored key search
+    label = re.escape(field_name.replace("_", " "))
+    fallback_match = re.search(rf"{label}\s*[:\-]\s*([^\n\r]{{1,100}})", text, flags=re.IGNORECASE)
+    if fallback_match:
+        return fallback_match.group(1).strip(" \t\r\n,;.")
+
+    return None
