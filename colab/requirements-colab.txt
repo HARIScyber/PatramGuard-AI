@@ -1,0 +1,12 @@
+# Official Patram model-card tested versions and OCR validation dependencies.
+# Run only in the temporary Colab runtime, after the GPU preflight.
+-r ../requirements.txt
+torch==2.10.0
+torchvision==0.25.0
+transformers==4.57.6
+accelerate==1.12.0
+einops==0.8.1
+Pillow==12.1.0
+huggingface_hub==1.2.3
+pytesseract==0.3.13
+PyMuPDF==1.26.7
