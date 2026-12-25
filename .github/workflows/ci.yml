@@ -9,6 +9,30 @@ permissions:
   contents: read
 
 jobs:
+  hosted-workspace:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and exercise the release container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f deploy/Dockerfile -t patramguard-release .
+          export ADMIN_API_KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::$ADMIN_API_KEY"
+          docker run --detach --name workspace -p 127.0.0.1:8000:8000 -e ADMIN_API_KEY patramguard-release
+          trap 'docker logs workspace; docker rm -f workspace' EXIT
+          base=http://127.0.0.1:8000
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 "$base/health"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/v1/documents")" = 401
+          request=(curl -fsS -u "operator:$ADMIN_API_KEY" -H "X-Workspace-Request: 1")
+          "${request[@]}" "$base/" | grep -q 'id="root"'
+          "${request[@]}" "$base/samples/invoice.pdf" -o /tmp/sample.pdf
+          doc=$("${request[@]}" -F 'file=@/tmp/sample.pdf' "$base/api/v1/documents/upload?auto_process=false&task=invoice_extraction" | jq -er .document_id)
+          "${request[@]}" -H 'Content-Type: application/json' -d '{"task":"invoice_extraction"}' "$base/api/v1/documents/$doc/extract" -o /dev/null
+          "${request[@]}" "$base/api/v1/documents/$doc/evidence" | jq -e 'any(.evidence_items[]; .ocr_executed == true)'
+
   backend:
     runs-on: ubuntu-22.04
     timeout-minutes: 20

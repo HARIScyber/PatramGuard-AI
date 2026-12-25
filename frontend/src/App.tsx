@@ -166,10 +166,10 @@ export default function App() {
           <button className="nav-item" aria-label="Workspace guide" title="Workspace guide" onClick={() => {setDrawer(false);setPanel("help")}}>
             <CircleHelp size={19}/><span>Help &amp; guide</span>
           </button>
-          <a className="nav-item" aria-label="API documentation" title="API documentation" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">
+          <a className="nav-item" aria-label="API documentation" title="API documentation" href="/docs" target="_blank" rel="noreferrer">
             <BookOpen size={19}/><span>API docs</span><ArrowUpRight size={15} className="end-icon"/>
           </a>
-          <div className="sidebar-version"><Cpu size={16}/><span>Local environment</span><small>{system && "v"+system.version}</small></div>
+          <div className="sidebar-version"><Cpu size={16}/><span>Runtime environment</span><small>{system && "v"+system.version}</small></div>
         </div>
       </aside>
       <main className="main-area" ref={element => {if(element) element.inert = drawer}}>
@@ -185,7 +185,7 @@ export default function App() {
               <Bell size={20}/>{(pending > 0 || quarantined > 0) && <i/>}
             </button>
             <button className="workspace" aria-label="Workspace and system details" onClick={() => setPanel("system")}>
-              <span className="avatar">PG</span><span>Local workspace<small>{mode}</small></span><ChevronDown size={15}/>
+              <span className="avatar">PG</span><span>Workspace<small>{mode}</small></span><ChevronDown size={15}/>
             </button>
           </div>
         </header>

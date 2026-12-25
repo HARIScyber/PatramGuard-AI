@@ -8,7 +8,9 @@ import type {
 } from "../types/api";
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const headers = new Headers(init?.headers);
+  if (init?.method && init.method !== "GET") headers.set("X-Workspace-Request", "1");
+  const res = await fetch(url, { ...init, headers });
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
     try {

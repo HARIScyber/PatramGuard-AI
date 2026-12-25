@@ -2,6 +2,14 @@
 
 See the [current deployment assessment](../reports/PRODUCTION_READINESS_REPORT.md) and [inference prerequisites](../reports/PATRAM_REAL_INFERENCE_REPORT.md). The examples below are unvalidated on this host. Keep model services private. The CPU demo setup is in the README. Local smoke verification requires a pinned PATRAM_MODEL_REVISION. Do not treat endpoint configuration as inference evidence.
 
+## Deploy the web workspace
+
+Open [the Render blueprint for this repository](https://render.com/deploy?repo=https://github.com/HARIScyber/PatramGuard-AI) and select the free plan. Render builds the React frontend, installs Tesseract, and runs one FastAPI worker. Once the health check passes, open the HTTPS service URL. Sign in as `operator` with the generated `ADMIN_API_KEY` from the service's Environment settings. This password grants access to all documents, reviews, and benchmarks in this workspace. Rotate it from the hosting dashboard.
+
+The free configuration is for temporary documents. Render's free disk is ephemeral and idle services sleep. For records that must survive restarts, provision durable storage at `/data` with write access for UID 10001 and verify a backup and restore before accepting those records. See [Render's free service limits](https://render.com/docs/free).
+
+Verify the deployment by opening `/health` without credentials, checking that `/api/v1/documents` prompts for credentials, then signing in and processing the bundled sample invoice. Inspect the evidence and open the review queue. The CPU configuration runs heuristic extraction with Tesseract verification. A real Patram backend requires the model configuration below.
+
 ## Why Local Inference Cannot Run on the Dev Laptop
 - **Model:** `bharatgenai/Patram1.5-7B` (`Apache-2.0`, `gated=auto`)
 - **Verified safetensors size:** `15,521,719,860` bytes (**14.46 GiB**) across 3 shards
