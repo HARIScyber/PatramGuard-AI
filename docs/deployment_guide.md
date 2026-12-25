@@ -8,6 +8,8 @@ Open [the Render blueprint for this repository](https://render.com/deploy?repo=h
 
 The free configuration is for temporary documents. Render's free disk is ephemeral and idle services sleep. For records that must survive restarts, provision durable storage at `/data` with write access for UID 10001 and verify a backup and restore before accepting those records. See [Render's free service limits](https://render.com/docs/free).
 
+The December 25 release audit flags Pillow through 13.0.0 for an ImageMath issue. Recheck the [Pillow advisory](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) and rerun the dependency audit when a fixed release becomes available.
+
 Verify the deployment by opening `/health` without credentials, checking that `/api/v1/documents` prompts for credentials, then signing in and processing the bundled sample invoice. Inspect the evidence and open the review queue. The CPU configuration runs heuristic extraction with Tesseract verification. A real Patram backend requires the model configuration below.
 
 ## Why Local Inference Cannot Run on the Dev Laptop
