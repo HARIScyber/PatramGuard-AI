@@ -15,7 +15,7 @@ from backend.decision.decision_engine import make_field_decision
 from backend.model.inference import InvalidModelResponseError, parse_patram_json_response_strict
 from backend.model.patram_client import ModelAdapterError, VLLMEndpointAdapter
 from backend.risk.thresholds import RiskThresholds
-from backend.schemas.models import FieldCriticality, RawExtractedField, RiskBreakdown, VerificationOutcome
+from backend.schemas.models import RawExtractedField, RiskBreakdown, VerificationOutcome
 from backend.verification.evidence_checker import check_evidence_grounding
 from backend.verification.ocr_reader import OCRStatus, _run_terminable_process, read_image_with_ocr
 

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from backend.config import get_settings
 from backend.main import app
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -22,7 +23,9 @@ def test_health_and_system_status():
         assert "hardware" in body["model"]
 
 
-def test_e2e_clean_invoice_workflow():
+def test_e2e_clean_invoice_workflow(monkeypatch):
+    # This contract specifically exercises the safe policy when OCR is unavailable.
+    monkeypatch.setattr(get_settings(), "ocr_engine", "none")
     pdf_path = PROJECT_ROOT / "datasets" / "demo" / "clean_invoice.pdf"
     with TestClient(app) as client:
         with pdf_path.open("rb") as f:
@@ -41,12 +44,16 @@ def test_e2e_clean_invoice_workflow():
         data = ext.json()
         assert data["document"]["status"] == "COMPLETED"
         assert data["document"]["is_mock_model"] is True
+        assert all(f["verification"]["ocr_execution_status"] == "UNAVAILABLE" for f in data["fields"])
         assert data["decision_counts"]["ACCEPT"] == 0
         assert data["decision_counts"]["SEND_FOR_REVIEW"] >= 3
 
         res = client.get(f"/api/v1/documents/{doc_id}/results")
         assert res.status_code == 200
         assert len(res.json()["fields"]) >= 5
+        values = {f["field_name"]: f["value"] for f in res.json()["fields"]}
+        assert values["invoice_number"] == "INV-2026-0412"
+        assert values["total_amount"] == "11800.00"
 
         ev = client.get(f"/api/v1/documents/{doc_id}/evidence")
         assert ev.status_code == 200

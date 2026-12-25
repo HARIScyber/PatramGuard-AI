@@ -37,15 +37,16 @@ def main() -> int:
         gpu_index = torch.cuda.current_device()
         gpu = torch.cuda.get_device_properties(gpu_index)
         free_vram, total_vram = torch.cuda.mem_get_info(gpu_index)
-        report.update(gpu_name=torch.cuda.get_device_name(gpu_index), total_vram_bytes=int(total_vram), free_vram_bytes=int(free_vram), cuda_runtime=torch.version.cuda, torch_version=torch.__version__)
+        report.update(gpu_name=gpu.name, total_vram_bytes=int(total_vram), free_vram_bytes=int(free_vram), cuda_runtime=torch.version.cuda, torch_version=torch.__version__)
     except Exception as exc:
         report["reason"] = f"GPU unavailable: {type(exc).__name__}"
         _save(args.output, report)
         print(json.dumps({"status": report["status"], "output": str(args.output)}))
         return 2
     report["status"] = "MODEL_DOWNLOAD_FAILED"
-    if int(report["total_vram_bytes"]) < 20 * 1024**3 or int(report["free_vram_bytes"]) < 18 * 1024**3:
-        report["reason"] = "GPU has under 20 GiB total or 18 GiB free VRAM; model download/load skipped."
+    if int(report["total_vram_bytes"]) < 24 * 1024**3 or int(report["free_vram_bytes"]) < 20 * 1024**3:
+        report["status"] = "GPU_INSUFFICIENT"
+        report["reason"] = "GPU has under 24 GiB total or 20 GiB free VRAM; model download/load skipped."
         _save(args.output, report)
         print(json.dumps({"status": report["status"], "output": str(args.output)}))
         return 3
@@ -55,6 +56,18 @@ def main() -> int:
         report["reason"] = "Less than 32 GiB free on model cache volume; download skipped."
         _save(args.output, report)
         print(json.dumps({"status": report["status"], "output": str(args.output)}))
+        return 3
+    try:
+        with open("/proc/meminfo", encoding="ascii") as meminfo:
+            memory = {line.split(":", 1)[0]: int(line.split()[1]) * 1024 for line in meminfo if ":" in line and line.split()[1].isdigit()}
+        if memory.get("MemTotal", 0) < 24 * 1024**3 or memory.get("MemAvailable", 0) < 16 * 1024**3:
+            report.update(status="GPU_INSUFFICIENT", reason="RAM below 24 GiB total or 16 GiB available; model download/load skipped.")
+            _save(args.output, report)
+            print(json.dumps({"status": report["status"], "output": str(args.output)}))
+            return 3
+    except OSError:
+        report.update(status="RUNTIME_INCOMPATIBLE", reason="Could not verify RAM before model access; model download/load skipped.")
+        _save(args.output, report)
         return 3
     token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
     if not token:
@@ -71,7 +84,9 @@ def main() -> int:
         return 7
     try:
         from huggingface_hub import HfApi
-        HfApi().model_info(MODEL_ID, revision=args.revision, token=token)
+        model_info = HfApi().model_info(MODEL_ID, revision=args.revision, token=token)
+        args.revision = model_info.sha
+        report["resolved_revision"] = model_info.sha
         report["status"] = "RUNTIME_INCOMPATIBLE"
         from PIL import Image
         from transformers import AutoModelForImageTextToText, AutoProcessor

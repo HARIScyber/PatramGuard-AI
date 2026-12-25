@@ -15,7 +15,7 @@ PATTERNS = [
     ("PRIVATE_KEY_HEADER", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
 ]
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", "dist", ".pytest_cache", "storage", "results"}
+SKIP_DIRS = {".git", ".venv", "venv", ".ruff_cache", "node_modules", "__pycache__", "dist", ".pytest_cache", "storage", "results"}
 SKIP_EXTS = {".png", ".jpg", ".jpeg", ".pdf", ".db", ".sqlite", ".pyc", ".ico"}
 
 

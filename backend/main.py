@@ -9,6 +9,7 @@ from datetime import datetime
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.api import (
     auth_routes,
@@ -36,13 +37,13 @@ async def lifespan(app: FastAPI):
     yield
 
 
-def create_app() -> FastAPI:
+def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title=settings.app_name,
         version="0.2.0",
         description="Agentic, Secure and Self-Verifying Document Intelligence System powered by BharatGen Patram 1.5 - 7B (with strict execution-mode separation).",
-        lifespan=lifespan,
+        lifespan=app_lifespan,
     )
 
     @app.middleware("http")
@@ -55,6 +56,13 @@ def create_app() -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    @app.exception_handler(SQLAlchemyError)
+    async def database_error_handler(request: Request, exc: SQLAlchemyError):
+        return JSONResponse(
+            status_code=503,
+            content={"error_code": "DATABASE_UNAVAILABLE", "message": "Database operation failed."},
+        )
 
     @app.exception_handler(ModelAdapterError)
     async def model_adapter_error_handler(request: Request, exc: ModelAdapterError):
@@ -100,7 +108,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(document_routes.router)
-    app.include_router(auth_routes.router)
+    if credential_management:
+        app.include_router(auth_routes.router)
     app.include_router(extraction_routes.router)
     app.include_router(verification_routes.router)
     app.include_router(review_routes.router)
@@ -126,7 +135,7 @@ def create_app() -> FastAPI:
         return {
             "service": settings.app_name,
             "execution_mode": client.adapter.execution_mode.value,
-            "real_patram_inference": (not client.adapter.is_mock) and client.readiness.real_patram_inference,
+            "real_patram_inference": False,  # This route only checks readiness.
             "verdict": (
                 "READY"
                 if (endpoint_check and endpoint_check.get("ready")) or client.readiness.can_run_local_bf16

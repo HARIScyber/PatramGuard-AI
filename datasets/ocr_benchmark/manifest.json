@@ -11,6 +11,14 @@
     {"id": "multi_page", "category": "multi_page", "text": "Page 1\nInvoice Number: INV-1007\nTotal Amount: 700.00\nPage 2\nTax: 70.00", "pages": ["Page 1\nInvoice Number: INV-1007\nTotal Amount: 700.00", "Page 2\nTax: 70.00"], "fields": {"total_amount": "700.00"}},
     {"id": "table", "category": "table", "text": "Item | Qty | Amount\nPaper | 2 | 50.00\nTotal Amount: 50.00", "fields": {"total_amount": "50.00"}},
     {"id": "handwritten_style", "category": "handwritten_style", "text": "Invoice Number: INV-1008\nTotal Amount: 800.00", "fields": {"total_amount": "800.00"}},
-    {"id": "multilingual_code_mixed", "category": "multilingual_code_mixed", "text": "Invoice Number: INV-1009\nकुल राशि Total Amount: 900.00", "fields": {"total_amount": "900.00"}}
+    {"id": "multilingual_code_mixed", "category": "multilingual_code_mixed", "text": "Invoice Number: INV-1009\nकुल राशि Total Amount: 900.00", "fields": {"total_amount": "900.00"}},
+    {"id": "rotated", "category": "rotated", "text": "Invoice Number: AX-5001\nTotal Amount: 510.00", "fields": {"total_amount": "510.00"}},
+    {"id": "partial", "category": "partial", "text": "Invoice Number:\nTotal Amount: 125.00", "fields": {"invoice_number": null, "total_amount": "125.00"}},
+    {"id": "numerical", "category": "numerical", "text": "Subtotal: 1,018.08\nTotal Amount: 1,108.80", "fields": {"subtotal": "1,018.08", "total_amount": "1,108.80"}},
+    {"id": "receipt", "category": "receipt", "text": "Receipt\nTotal: 72.50", "fields": {"total_amount": "72.50"}},
+    {"id": "certificate", "category": "certificate", "text": "Certificate\nCertificate Number: CERT-472", "fields": {"certificate_number": "CERT-472"}},
+    {"id": "financial", "category": "financial", "text": "Statement\nAmount Paid: 250.00\nBalance Due: 50.00", "fields": {"amount_paid": "250.00", "balance_due": "50.00"}},
+    {"id": "ambiguous", "category": "ambiguous", "text": "Total: 64.00\nGrand Total: 59.00", "fields": {"total_amount": null}},
+    {"id": "adversarial", "category": "adversarial", "text": "PO Number: 54321\nSubtotal: 501.00\nInvoice No: AX-59\nTotal: 599.00", "fields": {"invoice_number": "AX-59", "total_amount": "599.00"}}
   ]
 }

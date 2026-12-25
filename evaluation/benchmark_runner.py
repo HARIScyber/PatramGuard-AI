@@ -7,7 +7,6 @@ import json
 import time
 import uuid
 from datetime import datetime
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from backend.config import PROJECT_ROOT, Settings, get_settings
@@ -392,7 +391,7 @@ def run_benchmark(
     }
 
     # Save Phase 1 & Phase 2 required artifacts to results/
-    results_dir = PROJECT_ROOT / "results"
+    results_dir = Path(settings.benchmark_results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "latest_benchmark.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (results_dir / "benchmark_results.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

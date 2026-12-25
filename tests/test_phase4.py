@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from backend.config import Settings
 from backend.main import app
 from backend.model.patram_client import ModelAdapterError, VLLMEndpointAdapter
-from backend.schemas.models import RawExtractedField, VerificationOutcome
+from backend.schemas.models import VerificationOutcome
 
 
 def test_system_readiness_endpoint_reports_blocked_honestly():

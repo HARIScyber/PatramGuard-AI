@@ -55,3 +55,7 @@ datasets/benchmark/downloads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private validation output and local tool caches
+results/real_patram_inference/
+.ruff_cache/

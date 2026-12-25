@@ -82,7 +82,7 @@ def save_pipeline_result(
     doc.execution_mode = pipeline_out.get("execution_mode", "heuristic_test_only")
     doc.is_mock_model = bool(pipeline_out.get("is_mock_model", True))
     doc.task = task
-    doc.raw_model_response = str(pipeline_out.get("raw_model_response", ""))[:8000]
+    doc.raw_model_response = str(pipeline_out.get("raw_model_response", ""))
     doc.processing_time_ms = float(pipeline_out.get("total_latency_ms", 0.0))
     doc.security_json = json.dumps(security.model_dump())
 
@@ -202,6 +202,7 @@ def serialize_document(doc: DocumentRecord) -> Dict[str, Any]:
 
 def serialize_field(rec: ExtractedFieldRecord) -> Dict[str, Any]:
     return {
+        "review_status": rec.review_item.status if rec.review_item else "NOT_REQUIRED",
         "field_id": rec.field_id,
         "document_id": rec.document_id,
         "field_name": rec.field_name,

@@ -106,6 +106,10 @@ export function ReviewPage({ onUpdated }: Props) {
                       <span className="muted">Crop Re-Read:</span>{" "}
                       <span className="mono">{it.crop_value ?? "none"}</span>
                     </div>
+                    <strong>{it.verification?.verification_status ?? "Status unavailable"}</strong>
+                    <div>OCR · {it.verification?.ocr_execution_status ?? "Unknown"} · {it.verification?.ocr_value ?? "No value"}</div>
+                    {it.evidence?.map(e => <div key={e.evidence_id}>Page {e.page_number} · {e.source_text}</div>)}
+                    <div>{it.verification?.contradiction_details?.join(" ")}</div>
                     <div className="muted">{it.decision_reasons.join(" ")}</div>
                   </div>
 
@@ -154,6 +158,7 @@ export function ReviewPage({ onUpdated }: Props) {
                       <div className="small mono">
                         Reviewer value: {it.reviewer_value ?? "(rejected)"}
                       </div>
+                      <div>{it.reviewed_at}</div>
                       {it.reviewer_notes && <div className="small muted">{it.reviewer_notes}</div>}
                     </div>
                   )}

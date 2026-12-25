@@ -1,7 +1,8 @@
 {
-  "created_at_utc": "2026-12-24T19:18:51.790892+00:00",
+  "created_at_utc": "2026-12-24T19:57:47.687531+00:00",
   "source_branch": "phase5/ocr-verification-and-ci",
-  "source_commit": "fe9e8111f3854f4f17c1545d7fa97a0c8f7a6642",
+  "source_commit": "f395473b65a101f193a49f567cf4a4c49457d2c7",
+  "source_tree_dirty": true,
   "allowlist_roots": [
     "backend",
     "evaluation",
@@ -34,6 +35,12 @@
     "quarantine",
     "uploads",
     "venv"
+  ],
+  "denylist_names": [
+    ".env",
+    ".env.local",
+    "credentials.json",
+    "service-account.json"
   ],
   "files": [
     {
@@ -328,13 +335,13 @@
     },
     {
       "path": "colab/patramguard_colab_gpu.ipynb",
-      "size_bytes": 20130,
-      "sha256": "8f9d10376fbf93a798211a5befd341ec59016336431c30a66c7e3113bf3c8a0e"
+      "size_bytes": 12019,
+      "sha256": "6fb751a189523e6d6a12d48f1a4206b9e789d54fac2945d3d8af847955ca639d"
     },
     {
       "path": "colab/README.md",
-      "size_bytes": 4851,
-      "sha256": "5da41e678368ae883240dc93315e240bcef2f07369354da14e99f27f8c715e13"
+      "size_bytes": 2431,
+      "sha256": "859e7b9d03062d2cf4d7196e9a28ff1cadc9b67fffc9966478a965721a38c902"
     },
     {
       "path": "colab/requirements-colab.txt",
@@ -343,13 +350,13 @@
     },
     {
       "path": "colab/scripts/build_source_bundle.py",
-      "size_bytes": 4749,
-      "sha256": "7607037425d75ead2e3c8331c86f5b692ad6c47618c7e68cb5e9aa90718400bf"
+      "size_bytes": 5642,
+      "sha256": "00988e6d88c39215ce8d0be2f003d946533c6629d7c6d3ecd5402fe0481c8dd6"
     },
     {
       "path": "colab/scripts/colab_e2e_validation.py",
-      "size_bytes": 6733,
-      "sha256": "eb47ba681897b358aeb557b612583f96fc9a5cf9fef07f667f9d0a1333401773"
+      "size_bytes": 6797,
+      "sha256": "dd6f520576cd16638dbe8b4abf695f196c68eec5a20329dfee70316daf303c0a"
     },
     {
       "path": "colab/scripts/colab_ocr_validation.py",
@@ -358,23 +365,23 @@
     },
     {
       "path": "colab/scripts/colab_patram_inference.py",
-      "size_bytes": 8608,
-      "sha256": "73f901cdc79d6b47690e1d3c4701bf29aa3d85d204e8609c6ea8672693293d4c"
+      "size_bytes": 9578,
+      "sha256": "391a30ba3e1ffd34b5276a47d01f7cc07bc4e03cb8382ea363ee8ffc8726fc92"
     },
     {
       "path": "colab/scripts/colab_preflight.py",
-      "size_bytes": 3054,
-      "sha256": "9ee099af3ce6230cf9710db8c25d7e72d5357bb34cc587e1814582ea4b0fd8e0"
+      "size_bytes": 3249,
+      "sha256": "284ef8c1f354cfb7b3f7686468e7f6c669220ac0066c699bc8ea28b9cd5c81b8"
     },
     {
       "path": "colab/scripts/collect_results.py",
-      "size_bytes": 3312,
-      "sha256": "a302694d190609bbdb6ae1564d19c62d2ebf7c72e51e8eda116402ee036b4c6e"
+      "size_bytes": 4097,
+      "sha256": "6484d457a1a83b4b72a81c989b64efece775279a113570e17c8fd8f49a41ff60"
     },
     {
       "path": "colab/scripts/validate_artifacts.py",
-      "size_bytes": 4358,
-      "sha256": "9faa5f354044520f964ebad724248093ee143ab1cc8a8f3f64e97949dfe7a177"
+      "size_bytes": 4563,
+      "sha256": "0fdcc91a5638bf0635aca6229d2465bc700b37475fcd91ba3735ec6406b2f332"
     },
     {
       "path": "datasets/demo/blurred_receipt_scan.png",
@@ -488,13 +495,13 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 5423,
-      "sha256": "a94bba65000535e2746f268f431a0e0bd73492a1e1060023f55cfbe684ca679d"
+      "size_bytes": 5800,
+      "sha256": "c800322bd34212748e77711392aef1ff3b6e993f31cc94f6ed71a09d3055198d"
     },
     {
       "path": "reports/COLAB_END_TO_END_REPORT.md",
-      "size_bytes": 1106,
-      "sha256": "71f5e52b83a5f7c59f7e954672b401adc50f624a6165489cf41452d59d2bf72a"
+      "size_bytes": 901,
+      "sha256": "977fa3175b33edb860c82adcd38642aa032feb321fb35e61f3045acf5a3ec24e"
     },
     {
       "path": "reports/COLAB_GPU_EXECUTION_PLAN.md",
@@ -507,6 +514,16 @@
       "sha256": "f73c82f2902eb6f7de9942c4e9d3faa1ba7ce42322aad9f2a183e2ab7764a4fd"
     },
     {
+      "path": "reports/COLAB_READINESS_AUDIT.md",
+      "size_bytes": 1731,
+      "sha256": "02d2657decedd6f4f251b7c5c4a1780907cbac9b562fa7490878cf4f17377282"
+    },
+    {
+      "path": "reports/FINAL_REMAINING_TASKS.md",
+      "size_bytes": 2175,
+      "sha256": "a501bcfe4cebf90df256b104452052a4d5292981ff6c0060053b4032e74baa46"
+    },
+    {
       "path": "reports/GPU_DEPLOYMENT_EXECUTION_REPORT.md",
       "size_bytes": 2085,
       "sha256": "ba276d5d0134c9acd47e414fcb5a34fb1688169c6b212508fb04d955e9f4c5f1"
@@ -517,6 +534,16 @@
       "sha256": "c9c0ff12162b3e11b17035c14ce26ec3c11b39f0c1f3d1257265faee5045f732"
     },
     {
+      "path": "reports/NOTEBOOK_EXECUTION_ORDER_REPORT.md",
+      "size_bytes": 1291,
+      "sha256": "f1ee0fb768f39cc3ec0bbf1f6f92a788e34be3e7428557c6fc7b6524814eabdf"
+    },
+    {
+      "path": "reports/PATRAM_INFERENCE_READINESS_REPORT.md",
+      "size_bytes": 2169,
+      "sha256": "b15779f853539f1e195d729e3c2b74dff3cbf80a357a5bfc8fb091f33e0c06c0"
+    },
+    {
       "path": "reports/PATRAM_MODEL_RUNTIME_VALIDATION.md",
       "size_bytes": 3208,
       "sha256": "89322e7571e77fcedec58e051a91e90957ce14aca86d3c4fb787472ba2ec2247"
@@ -525,6 +552,11 @@
       "path": "reports/REAL_DOCUMENT_E2E_REPORT.md",
       "size_bytes": 1264,
       "sha256": "68ea6aea3edc1feba8e0296952309b221984c8527aabda11430bcc7f223e0841"
+    },
+    {
+      "path": "reports/REAL_OCR_EXECUTION_CHECKLIST.md",
+      "size_bytes": 1079,
+      "sha256": "d869771b3be3c285fe66b09bd416ca96871816712999a09b99e2d39e2d72c8e4"
     },
     {
       "path": "reports/REAL_OCR_EXECUTION_REPORT.md",
@@ -550,6 +582,11 @@
       "path": "reports/REMAINING_INFRASTRUCTURE_BLOCKERS.md",
       "size_bytes": 1536,
       "sha256": "50acccbcdbd970e5379c0454b677d881f10687d35cf34cb346aa023094bb640a"
+    },
+    {
+      "path": "reports/SOURCE_BUNDLE_PROVENANCE_REPORT.md",
+      "size_bytes": 1180,
+      "sha256": "7271f90c5ece8cdcf1369e480f7dab745162811afaa7d3a472a8fcba43227b64"
     },
     {
       "path": "requirements.txt",

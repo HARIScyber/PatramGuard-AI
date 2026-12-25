@@ -57,6 +57,9 @@ def submit_review_decision(
         raise HTTPException(status_code=404, detail="Review item not found.")
     _authorize_review_item(item, reviewer)
 
+    if item.status != "PENDING":
+        raise HTTPException(status_code=409, detail="This review has already been resolved.")
+
     if payload.action == "correct" and not (payload.corrected_value or "").strip():
         raise HTTPException(status_code=400, detail="corrected_value is required when action is 'correct'.")
 

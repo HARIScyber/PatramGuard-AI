@@ -1,0 +1,999 @@
+{
+  "execution": "CPU RapidOCR + heuristic policy",
+  "real_patram_inference": false,
+  "documents": 18,
+  "mean_latency_ms": 3881.39,
+  "failure_rate": 0.0,
+  "overall": {
+    "n": 22,
+    "predictions": 21,
+    "expected_values": 20,
+    "exact_match": 0.95455,
+    "precision": 0.90476,
+    "recall": 0.95,
+    "f1": 0.92683,
+    "grounding_accuracy": 1.0,
+    "unsupported_rate": 0.0,
+    "coverage": 0.0,
+    "accepted_accuracy": null,
+    "false_acceptance": 0.0,
+    "false_rejection": 0.0,
+    "review_rate": 0.90909,
+    "abstain_rate": 0.09091
+  },
+  "logs": [
+    {
+      "id": "clean_printed",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3157.89
+    },
+    {
+      "id": "low_resolution",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 2501.91
+    },
+    {
+      "id": "blurred",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 2504.13
+    },
+    {
+      "id": "skewed",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 6964.63
+    },
+    {
+      "id": "noisy",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 4418.59
+    },
+    {
+      "id": "faint_text",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 5495.34
+    },
+    {
+      "id": "multi_page",
+      "page_status": [
+        "EXECUTED",
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 6466.15
+    },
+    {
+      "id": "table",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3206.08
+    },
+    {
+      "id": "handwritten_style",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3228.02
+    },
+    {
+      "id": "multilingual_code_mixed",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3047.28
+    },
+    {
+      "id": "rotated",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 2933.62
+    },
+    {
+      "id": "partial",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3523.03
+    },
+    {
+      "id": "numerical",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 4377.95
+    },
+    {
+      "id": "receipt",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 5182.48
+    },
+    {
+      "id": "certificate",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3317.94
+    },
+    {
+      "id": "financial",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3117.64
+    },
+    {
+      "id": "ambiguous",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 2912.58
+    },
+    {
+      "id": "adversarial",
+      "page_status": [
+        "EXECUTED"
+      ],
+      "completed": true,
+      "latency_ms": 3509.73
+    }
+  ],
+  "fields": [
+    {
+      "id": "clean_printed",
+      "category": "clean_printed",
+      "field": "total_amount",
+      "expected": "100.00",
+      "values": [
+        "100.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "low_resolution",
+      "category": "low_resolution",
+      "field": "total_amount",
+      "expected": "200.00",
+      "values": [
+        "200.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "blurred",
+      "category": "blurred",
+      "field": "total_amount",
+      "expected": "300.00",
+      "values": [
+        "300.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "skewed",
+      "category": "skewed",
+      "field": "total_amount",
+      "expected": "400.00",
+      "values": [
+        "400.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "noisy",
+      "category": "noisy",
+      "field": "total_amount",
+      "expected": "500.00",
+      "values": [
+        "500.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "faint_text",
+      "category": "faint_text",
+      "field": "total_amount",
+      "expected": "600.00",
+      "values": [
+        "600.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "multi_page",
+      "category": "multi_page",
+      "field": "total_amount",
+      "expected": "700.00",
+      "values": [
+        "700.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "CONFLICTING_EVIDENCE"
+      ]
+    },
+    {
+      "id": "table",
+      "category": "table",
+      "field": "total_amount",
+      "expected": "50.00",
+      "values": [
+        "50.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "handwritten_style",
+      "category": "handwritten_style",
+      "field": "total_amount",
+      "expected": "800.00",
+      "values": [
+        "800.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "multilingual_code_mixed",
+      "category": "multilingual_code_mixed",
+      "field": "total_amount",
+      "expected": "900.00",
+      "values": [],
+      "decisions": [
+        "ABSTAIN"
+      ],
+      "exact": false,
+      "support": [],
+      "statuses": [
+        "MISSING_EVIDENCE"
+      ]
+    },
+    {
+      "id": "rotated",
+      "category": "rotated",
+      "field": "total_amount",
+      "expected": "510.00",
+      "values": [
+        "510.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "partial",
+      "category": "partial",
+      "field": "invoice_number",
+      "expected": null,
+      "values": [],
+      "decisions": [
+        "ABSTAIN"
+      ],
+      "exact": true,
+      "support": [],
+      "statuses": [
+        "MISSING_EVIDENCE"
+      ]
+    },
+    {
+      "id": "partial",
+      "category": "partial",
+      "field": "total_amount",
+      "expected": "125.00",
+      "values": [
+        "125.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "numerical",
+      "category": "numerical",
+      "field": "subtotal",
+      "expected": "1,018.08",
+      "values": [
+        "1,018.08"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "numerical",
+      "category": "numerical",
+      "field": "total_amount",
+      "expected": "1,108.80",
+      "values": [
+        "1,108.80"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "receipt",
+      "category": "receipt",
+      "field": "total_amount",
+      "expected": "72.50",
+      "values": [
+        "72.50"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "certificate",
+      "category": "certificate",
+      "field": "certificate_number",
+      "expected": "CERT-472",
+      "values": [
+        "CERT-472"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "financial",
+      "category": "financial",
+      "field": "amount_paid",
+      "expected": "250.00",
+      "values": [
+        "250.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "financial",
+      "category": "financial",
+      "field": "balance_due",
+      "expected": "50.00",
+      "values": [
+        "50.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "category": "ambiguous",
+      "field": "total_amount",
+      "expected": null,
+      "values": [
+        "64.00",
+        "59.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW",
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true,
+        true
+      ],
+      "statuses": [
+        "CONFLICTING_EVIDENCE",
+        "CONFLICTING_EVIDENCE"
+      ]
+    },
+    {
+      "id": "adversarial",
+      "category": "adversarial",
+      "field": "invoice_number",
+      "expected": "AX-59",
+      "values": [
+        "AX-59"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    },
+    {
+      "id": "adversarial",
+      "category": "adversarial",
+      "field": "total_amount",
+      "expected": "599.00",
+      "values": [
+        "599.00"
+      ],
+      "decisions": [
+        "SEND_FOR_REVIEW"
+      ],
+      "exact": true,
+      "support": [
+        true
+      ],
+      "statuses": [
+        "NEEDS_REVIEW"
+      ]
+    }
+  ],
+  "by_category": {
+    "adversarial": {
+      "n": 2,
+      "predictions": 2,
+      "expected_values": 2,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "ambiguous": {
+      "n": 1,
+      "predictions": 2,
+      "expected_values": 0,
+      "exact_match": 1.0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": null,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "blurred": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "certificate": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "clean_printed": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "faint_text": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "financial": {
+      "n": 2,
+      "predictions": 2,
+      "expected_values": 2,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "handwritten_style": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "low_resolution": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "multi_page": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "multilingual_code_mixed": {
+      "n": 1,
+      "predictions": 0,
+      "expected_values": 1,
+      "exact_match": 0.0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "grounding_accuracy": null,
+      "unsupported_rate": null,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": 0.0,
+      "false_rejection": null,
+      "review_rate": 0.0,
+      "abstain_rate": 1.0
+    },
+    "noisy": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "numerical": {
+      "n": 2,
+      "predictions": 2,
+      "expected_values": 2,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "partial": {
+      "n": 2,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 0.5,
+      "abstain_rate": 0.5
+    },
+    "receipt": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "rotated": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "skewed": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "table": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    }
+  },
+  "by_field": {
+    "amount_paid": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "balance_due": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "certificate_number": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "invoice_number": {
+      "n": 2,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 0.5,
+      "abstain_rate": 0.5
+    },
+    "subtotal": {
+      "n": 1,
+      "predictions": 1,
+      "expected_values": 1,
+      "exact_match": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": null,
+      "false_rejection": 0.0,
+      "review_rate": 1.0,
+      "abstain_rate": 0.0
+    },
+    "total_amount": {
+      "n": 16,
+      "predictions": 16,
+      "expected_values": 15,
+      "exact_match": 0.9375,
+      "precision": 0.875,
+      "recall": 0.93333,
+      "f1": 0.90323,
+      "grounding_accuracy": 1.0,
+      "unsupported_rate": 0.0,
+      "coverage": 0.0,
+      "accepted_accuracy": null,
+      "false_acceptance": 0.0,
+      "false_rejection": 0.0,
+      "review_rate": 0.9375,
+      "abstain_rate": 0.0625
+    }
+  }
+}

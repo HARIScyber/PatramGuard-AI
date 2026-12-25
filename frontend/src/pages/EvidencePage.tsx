@@ -1,14 +1,16 @@
+import { EmptyDocuments } from "./OverviewPage";
 import { useEffect, useState } from "react";
 import { DecisionBadge, RiskBar } from "../components/StatusBadge";
 import { api } from "../services/api";
 import type { DocumentSummary } from "../types/api";
 
 interface Props {
+  onUpload: () => void;
   selectedDocId: string | null;
   onSelectDoc: (id: string) => void;
 }
 
-export function EvidencePage({ selectedDocId, onSelectDoc }: Props) {
+export function EvidencePage({ selectedDocId, onSelectDoc, onUpload }: Props) {
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
   const [data, setData] = useState<Awaited<ReturnType<typeof api.getEvidence>> | null>(null);
   const [activeFieldIdx, setActiveFieldIdx] = useState(0);
@@ -68,7 +70,7 @@ export function EvidencePage({ selectedDocId, onSelectDoc }: Props) {
       </div>
 
       {!data || !page ? (
-        <div className="empty-state">No page evidence available. Upload and process a non-quarantined document first.</div>
+        <EmptyDocuments title="No page evidence available" text="Verify a document to inspect its source pages and field locations." onUpload={onUpload}/>
       ) : (
         <div className="grid-2" style={{ gridTemplateColumns: "1.35fr 1fr" }}>
           <div className="card">

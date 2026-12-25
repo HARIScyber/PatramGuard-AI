@@ -60,7 +60,8 @@ def main() -> int:
         source_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         source_commit = "unknown"
-    manifest = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "source_branch": "phase5/ocr-verification-and-ci", "source_commit": source_commit, "allowlist_roots": allow_roots, "allowlist_files": allow_files, "denylist_parts": sorted(DENY_PARTS), "files": entries}
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip() != ""
+    manifest = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "source_branch": "phase5/ocr-verification-and-ci", "source_commit": source_commit, "source_tree_dirty": dirty, "allowlist_roots": allow_roots, "allowlist_files": allow_files, "denylist_parts": sorted(DENY_PARTS), "denylist_names": sorted(DENY_NAMES), "files": entries}
     contents["SOURCE_MANIFEST.json"] = json.dumps(manifest, indent=2).encode("utf-8") + b"\n"
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUTPUT, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -72,10 +73,20 @@ def main() -> int:
     # Scan the completed archive again, including file names and payloads.
     with zipfile.ZipFile(OUTPUT) as zf:
         names = zf.namelist()
-        if len(names) != len(set(names)) or any(Path(n).is_absolute() or ".." in Path(n).parts for n in names):
+        if len(names) != len(set(names)) or any(Path(n).is_absolute() or ".." in Path(n).parts or "\\" in n or ":" in n for n in names):
             OUTPUT.unlink(missing_ok=True)
             raise SystemExit("Archive path-integrity scan failed")
+        if set(names) != {entry["path"] for entry in entries} | {"SOURCE_MANIFEST.json"}:
+            OUTPUT.unlink(missing_ok=True)
+            raise SystemExit("Archive manifest membership check failed")
+        for entry in entries:
+            if digest(zf.read(entry["path"])) != entry["sha256"]:
+                OUTPUT.unlink(missing_ok=True)
+                raise SystemExit(f"Archive content checksum failed: {entry['path']}")
         for name in names:
+            if any(part in DENY_PARTS for part in Path(name).parts) or Path(name).name in DENY_NAMES:
+                OUTPUT.unlink(missing_ok=True)
+                raise SystemExit(f"Excluded path found in source archive: {name}")
             if SECRET_RE.search(zf.read(name)):
                 OUTPUT.unlink(missing_ok=True)
                 raise SystemExit(f"Archive secret scan failed: {name}")

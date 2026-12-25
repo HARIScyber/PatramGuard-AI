@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
@@ -28,7 +27,6 @@ from backend.database.repository import (
     serialize_field,
 )
 from backend.processing.ingestion import (
-    ValidationResult,
     generate_document_id,
     sanitize_filename,
     UploadTooLargeError,
@@ -42,8 +40,6 @@ from backend.security.access_control import (
     get_admin_principal,
     get_current_principal,
     resolve_safe_storage_path,
-    verify_admin_key,
-    verify_api_key,
 )
 from backend.security.privacy import safe_delete_paths
 from backend.security.prompt_protection import detect_prompt_injection

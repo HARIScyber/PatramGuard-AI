@@ -23,8 +23,10 @@ def collect() -> dict[str, Any]:
     info: dict[str, Any] = {
         "python": sys.version.split()[0],
         "os": platform.platform(),
+        "cpu_count": os.cpu_count(),
         "cpu": platform.processor() or platform.machine(),
         "ram_bytes": None,
+        "available_ram_bytes": None,
         "free_disk_bytes": shutil.disk_usage(Path.cwd()).free,
         "nvidia_smi": None,
         "torch": None,
@@ -37,7 +39,8 @@ def collect() -> dict[str, Any]:
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("MemTotal:"):
                 info["ram_bytes"] = int(line.split()[1]) * 1024
-                break
+            elif line.startswith("MemAvailable:"):
+                info["available_ram_bytes"] = int(line.split()[1]) * 1024
     except OSError:
         pass
     info["nvidia_smi"] = _run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total,memory.free", "--format=csv,noheader,nounits"])
@@ -50,7 +53,7 @@ def collect() -> dict[str, Any]:
             idx = torch.cuda.current_device()
             prop = torch.cuda.get_device_properties(idx)
             free, total = torch.cuda.mem_get_info(idx)
-            info.update(gpu_name=torch.cuda.get_device_name(idx), gpu_total_vram_bytes=int(total), gpu_free_vram_bytes=int(free), gpu_bf16_supported=bool(torch.cuda.is_bf16_supported()))
+            info.update(gpu_name=prop.name, gpu_total_vram_bytes=int(total), gpu_free_vram_bytes=int(free), gpu_bf16_supported=bool(torch.cuda.is_bf16_supported()))
     except Exception as exc:
         info["torch_error"] = type(exc).__name__
 
@@ -60,7 +63,7 @@ def collect() -> dict[str, Any]:
     disk = info["free_disk_bytes"]
     if not info["cuda_available"]:
         status = "GPU_UNAVAILABLE"
-    elif total < 20 * 1024**3 or free < 18 * 1024**3 or ram < 16 * 1024**3 or disk < 24 * 1024**3:
+    elif total < 24 * 1024**3 or free < 20 * 1024**3 or ram < 24 * 1024**3 or (info["available_ram_bytes"] or 0) < 16 * 1024**3 or disk < 32 * 1024**3:
         status = "GPU_INSUFFICIENT"
     elif total < 40 * 1024**3 or free < 36 * 1024**3:
         status = "GPU_POTENTIALLY_SUITABLE"

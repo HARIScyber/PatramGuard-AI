@@ -60,6 +60,9 @@ def make_field_decision(
         return DecisionStatus.ABSTAIN, codes, reasons
 
     # Mandatory SEND_FOR_REVIEW triggers (never silently accept!)
+    if verification.ocr_shared_source:
+        codes.append("SHARED_OCR_SOURCE")
+        reasons.append("The extraction and verification share one OCR reading. Independent review required.")
     if prompt_injection_detected:
         codes.append("PROMPT_INJECTION_DETECTED")
         reasons.append("Prompt-injection indicators detected; human review required.")

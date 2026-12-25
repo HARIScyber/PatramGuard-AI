@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from decimal import Decimal
+
+from backend.verification.labels import NUMBER, UNIT, canonical
 from typing import Dict, List, Optional, Tuple
 
 from backend.schemas.models import RawExtractedField
@@ -26,13 +29,10 @@ UNREADABLE_TOKENS = {"???", "###", "illegible", "unreadable", "blurred", "[blank
 def parse_amount(value: Optional[str]) -> Optional[float]:
     if not value:
         return None
-    cleaned = re.sub(r"[^0-9.\-]", "", value.replace(",", ""))
-    if not cleaned or cleaned in ("-", "."):
+    cleaned = re.sub(rf"^{UNIT}\s*", "", value.strip(), flags=re.I)
+    if not re.fullmatch(NUMBER, cleaned):
         return None
-    try:
-        return float(cleaned)
-    except ValueError:
-        return None
+    return float(cleaned.replace(",", ""))
 
 
 def parse_date(value: Optional[str]) -> Optional[datetime]:
@@ -115,17 +115,16 @@ def validate_cross_fields(fields: List[RawExtractedField]) -> Dict[str, List[str
         if f.field_name not in by_name:
             by_name[f.field_name] = f
 
-    # 1. Invoice math: subtotal + tax_amount == total_amount
-    sub = parse_amount(by_name["subtotal"].value) if "subtotal" in by_name else None
-    tax = parse_amount(by_name["tax_amount"].value) if "tax_amount" in by_name else None
-    tot = parse_amount(by_name["total_amount"].value) if "total_amount" in by_name else None
-    if sub is not None and tax is not None and tot is not None:
-        expected = round(sub + tax, 2)
-        if abs(expected - tot) > max(1.0, 0.01 * expected):
-            msg = f"Math mismatch: subtotal ({sub:.2f}) + tax ({tax:.2f}) = {expected:.2f} != total ({tot:.2f})."
-            for key in ("subtotal", "tax_amount", "total_amount"):
-                if key in cross_errors:
-                    cross_errors[key].append(msg)
+    # Do not silently round away a one-cent discrepancy or infer missing operands.
+    operands = ["subtotal", "tax_amount", "total_amount"]
+    if "discount" in by_name:
+        operands.append("discount")
+    if all(k in by_name and parse_amount(by_name[k].value) is not None for k in operands):
+        amounts = {k: Decimal(canonical(k, by_name[k].value)) for k in operands}
+        expected = amounts["subtotal"] + amounts["tax_amount"] - amounts.get("discount", 0)
+        if expected != amounts["total_amount"]:
+            for key in operands:
+                cross_errors[key].append(f"Math mismatch: subtotal plus tax less discount gives {expected:.2f}.")
 
     # 2. Date chronology: due_date >= invoice_date
     inv_dt = parse_date(by_name["invoice_date"].value) if "invoice_date" in by_name else None
@@ -141,7 +140,7 @@ def validate_cross_fields(fields: List[RawExtractedField]) -> Dict[str, List[str
         if f.value:
             values_by_name.setdefault(f.field_name, []).append(f.value.strip())
     for fname, vals in values_by_name.items():
-        if len(set(v.lower() for v in vals)) > 1:
+        if fname != "line_items" and len({canonical(fname, v) for v in vals}) > 1:
             msg = f"Conflicting values extracted for '{fname}': {', '.join(sorted(set(vals)))}."
             cross_errors[fname].append(msg)
 

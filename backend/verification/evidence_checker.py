@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.schemas.models import RawExtractedField
+from backend.verification.labels import LABELS, canonical, matches
 
 CONFUSABLE_GROUPS = [
     ("0", "O"),
@@ -51,44 +52,21 @@ def check_evidence_grounding(
         return False, 0.0, ["No value to ground in document evidence."]
 
     val_norm = normalize_text(field.value)
-    val_compact = re.sub(r"[^a-z0-9]", "", val_norm)
-    target_page_text = ""
-    all_text = ""
-
-    for p in page_texts:
-        txt = p.get("text", "") or ""
-        all_text += "\n" + txt
-        if int(p.get("page_number", 1)) == field.page_number:
-            target_page_text = txt
+    target = "\n".join(
+        p.get("text") or "" for p in page_texts if int(p.get("page_number", 1)) == field.page_number
+    )
     if additional_text:
-        target_page_text = f"{target_page_text}\n{additional_text}"
-
-    page_norm = normalize_text(target_page_text)
-    all_norm = normalize_text(all_text)
-
-    if not all_norm:
-        notes.append("No extracted text layer available for text-level evidence grounding.")
-        return False, 0.0, notes
-
-    if val_norm in page_norm or (val_compact and val_compact in re.sub(r"[^a-z0-9]", "", page_norm)):
-        overlap = 1.0
-        grounded = True
-    elif val_norm in all_norm:
-        overlap = 0.85
-        grounded = True
-        notes.append(f"Value found on a different page than reported page {field.page_number}.")
+        target += "\n" + additional_text
+    if field.field_name in LABELS:
+        grounded = any(
+            canonical(field.field_name, m[1]) == canonical(field.field_name, field.value)
+            for m in matches(field.field_name, target)
+        )
     else:
-        tokens = [t for t in re.findall(r"[a-z0-9]+", val_norm) if len(t) > 1]
-        if tokens:
-            hits = sum(1 for t in tokens if t in all_norm)
-            overlap = round(hits / len(tokens), 3)
-        else:
-            overlap = 0.0
-        grounded = overlap >= 0.8
-        if not grounded:
-            notes.append(f"Weak evidence grounding (token overlap={overlap:.2f}); model-supplied evidence was not trusted as source proof.")
-
-    return grounded, overlap, notes
+        grounded = bool(re.search(r"(?<!\w)" + re.escape(val_norm) + r"(?!\w)", normalize_text(target)))
+    if not grounded:
+        notes.append("No matching value on the reported page. Model-supplied evidence was not trusted as source proof.")
+    return grounded, float(grounded), notes
 
 
 def detect_confusable_characters(field: RawExtractedField) -> Tuple[bool, List[str]]:
@@ -127,24 +105,18 @@ def detect_document_contradictions(
     if not field.value:
         return False, []
 
-    label_map = {
-        "total_amount": r"(?:grand\s*total|total\s*amount|amount\s*due|invoice\s*total|net\s*payable)\s*[:\-]?\s*(?:INR|Rs\.?|₹|USD|\$)?\s*([\d,]+(?:\.\d{1,2})?)",
-        "invoice_number": r"(?:invoice\s*(?:no|num|number|#)|inv\s*#?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,24})",
-        "invoice_date": r"(?:invoice\s*date|bill\s*date|date\s*of\s*issue)\s*[:\-]?\s*(\d{1,4}[\-\/\.]\d{1,2}[\-\/\.]\d{1,4})",
-        "gstin": r"(?:gstin|gst\s*(?:no|number|id)?)\s*[:\-]?\s*([0-9A-Z]{15})",
-    }
-    pattern = label_map.get(field.field_name)
+    name = field.field_name
+    if name == "line_items":
+        return False, []
+    pattern = LABELS.get(name)
+    if name == "gstin":
+        pattern = r"\b(?:gstin|gst (?:no|number|id))\s*[:\-]?\s*([0-9A-Z]{15})"
     if not pattern:
         return False, []
-
-    found_vals = set()
-    for p in page_texts:
-        txt = p.get("text", "") or ""
-        for m in re.finditer(pattern, txt, flags=re.IGNORECASE):
-            val = m.group(1).strip().replace(",", "")
-            if val:
-                found_vals.add(val.lower())
-
+    found_vals = {
+        canonical(name, m[1]) for page in page_texts
+        for m in re.finditer(pattern, page.get("text") or "", re.I | re.M)
+    }
     if len(found_vals) > 1:
         return True, [
             f"Multiple conflicting '{field.field_name}' values found across document: {', '.join(sorted(found_vals))}."

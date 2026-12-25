@@ -421,7 +421,7 @@ class TransformersPatramAdapter(BasePatramAdapter):
         except Exception as exc:
             self._model_state = "MODEL_FAILED"
             raise ModelAdapterError(
-                f"Failed to load {self._settings.patram_model_id}@{self._settings.patram_model_revision}: {exc}",
+                f"Failed to load {self._settings.patram_model_id}@{self._settings.patram_model_revision}: {type(exc).__name__}",
                 error_code="MODEL_LOAD_FAILED",
                 retryable=False,
                 request_id=req_id,
@@ -448,10 +448,15 @@ class TransformersPatramAdapter(BasePatramAdapter):
         t0 = time.perf_counter()
         combined_text = "\n\n".join(p.get("text", "") for p in page_texts)
         prompts = build_isolated_prompt(task, combined_text, question, requested_fields)
-        image = Image.open(image_paths[0]).convert("RGB")
+        if not image_paths:
+            raise ModelAdapterError("Patram requires a document image.", error_code="MISSING_IMAGE")
+        images = []
+        for path in image_paths:
+            with Image.open(path) as source:
+                images.append(source.convert("RGB"))
         prompt_text = f"{prompts['system']}\n\n{prompts['user']}"
 
-        inputs = self._processor(text=prompt_text, images=image, return_tensors="pt").to(
+        inputs = self._processor(text=prompt_text, images=images, return_tensors="pt").to(
             self._model.device
         )
         with torch.no_grad():
@@ -516,7 +521,7 @@ class PatramClient:
             "execution_mode": self.adapter.execution_mode.value,
             "active_mode": self.readiness.active_mode,
             "is_mock": self.adapter.is_mock,
-            "real_patram_inference": (not self.adapter.is_mock) and self.readiness.real_patram_inference,
+            "real_patram_inference": False,  # Inspection never executes inference.
             "model_state": (
                 "MODEL_UNAVAILABLE"
                 if self.adapter.is_mock or not self.readiness.real_patram_inference

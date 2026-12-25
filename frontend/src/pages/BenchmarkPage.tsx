@@ -57,7 +57,7 @@ export function BenchmarkPage({ onUpdated }: { onUpdated: () => void }) {
         <div>
           <h1 className="page-title">Benchmark Dashboard (E1–E5)</h1>
           <p className="page-desc">
-            Measured ablation results &amp; risk-coverage curve from PatramGuard-StressBench (strict dev/test split).
+            Simulated StressBench predictions · This chart measures decision rules. Patram inference did not run.
           </p>
         </div>
         <button className="btn btn-primary" disabled={running} onClick={runNow}>
@@ -121,14 +121,14 @@ export function BenchmarkPage({ onUpdated }: { onUpdated: () => void }) {
               <div style={{ width: "100%", height: 280 }}>
                 <ResponsiveContainer>
                   <BarChart data={ablationChart}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e2d4a" />
-                    <XAxis dataKey="name" stroke="#9fb0ca" />
-                    <YAxis stroke="#9fb0ca" unit="%" />
-                    <Tooltip contentStyle={{ background: "#0d1424", border: "1px solid #2b4068" }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce4ef" />
+                    <XAxis dataKey="name" stroke="#64748b" />
+                    <YAxis stroke="#64748b" unit="%" />
+                    <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #cbd5e1" }} />
                     <Legend />
-                    <Bar dataKey="Accepted Acc %" fill="#10b981" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Coverage %" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Silent Err %" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Accepted Acc %" fill="#269877" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Coverage %" fill="#4378ed" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Silent Err %" fill="#be556a" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -139,10 +139,10 @@ export function BenchmarkPage({ onUpdated }: { onUpdated: () => void }) {
               <div style={{ width: "100%", height: 280 }}>
                 <ResponsiveContainer>
                   <LineChart data={rcChart}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e2d4a" />
-                    <XAxis dataKey="coverage" stroke="#9fb0ca" unit="%" name="Coverage" />
-                    <YAxis stroke="#9fb0ca" unit="%" />
-                    <Tooltip contentStyle={{ background: "#0d1424", border: "1px solid #2b4068" }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dce4ef" />
+                    <XAxis dataKey="coverage" stroke="#64748b" unit="%" name="Coverage" />
+                    <YAxis stroke="#64748b" unit="%" />
+                    <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #cbd5e1" }} />
                     <Legend />
                     <Line type="monotone" dataKey="silentError" name="Silent Err %" stroke="#14b8a6" strokeWidth={2.5} dot={{ r: 3 }} />
                     <Line type="monotone" dataKey="condError" name="Cond. Err %" stroke="#f59e0b" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 2 }} />

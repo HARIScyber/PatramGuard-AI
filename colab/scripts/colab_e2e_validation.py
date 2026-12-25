@@ -1,8 +1,7 @@
 """Run the repository's backend tests and report real-inference evidence separately.
 
-The current checkout's Transformers adapter is not yet proven compatible with the
-official model class. This utility does not silently route genuine output through a
-mock. It records whether OCR and genuine Patram reports exist and runs local tests.
+This utility runs agent-level checks against genuine model output when available.
+It does not call the authenticated API or prove database and ownership persistence.
 """
 from __future__ import annotations
 
@@ -24,7 +23,7 @@ def main() -> int:
     ap.add_argument("--patram-report", type=Path, default=Path("colab/reports/patram_inference.json"))
     ap.add_argument("--output", type=Path, default=Path("colab/reports/e2e_validation.json"))
     args = ap.parse_args()
-    result = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "classification": "LOCAL_MVP", "real_ocr_validated": False, "real_patram_inference_validated": False, "backend_adapter_integration_validated": False, "production_ready": False}
+    result = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "classification": "LOCAL_MVP", "real_ocr_validated": False, "real_patram_inference_validated": False, "backend_adapter_integration_validated": False, "application_api_e2e_validated": False, "production_ready": False}
     ocr = json.loads(args.ocr_report.read_text(encoding="utf-8")) if args.ocr_report.exists() else None
     patram = json.loads(args.patram_report.read_text(encoding="utf-8")) if args.patram_report.exists() else None
     result["real_ocr_validated"] = bool(ocr and ocr.get("status") == "COMPLETED" and any(r.get("status") == "OCR_SUCCEEDED" for r in ocr.get("results", [])))
@@ -65,10 +64,10 @@ def main() -> int:
         os.environ["PATRAM_MODE"] = "transformers"
         if patram.get("resolved_revision"):
             os.environ["PATRAM_MODEL_REVISION"] = patram["resolved_revision"]
-        smoke = subprocess.run([sys.executable, "scripts/verify_real_patram.py"], capture_output=True, text=True)
+        smoke = subprocess.run([sys.executable, "scripts/verify_real_patram.py"], capture_output=True, text=True, cwd=Path(__file__).resolve().parents[2], timeout=1800)
         result["patramguard_adapter_smoke"] = {"exit_code": smoke.returncode, "status": "REAL_MODEL_VERIFIED" if "STATUS: REAL_MODEL_VERIFIED" in smoke.stdout else ("BLOCKED" if "STATUS: BLOCKED" in smoke.stdout else "FAILED")}
         result["backend_adapter_integration_validated"] = result["patramguard_adapter_smoke"]["status"] == "REAL_MODEL_VERIFIED"
-    proc = subprocess.run([sys.executable, "-m", "pytest", "-q"], capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, "-m", "pytest", "-q"], capture_output=True, text=True, cwd=Path(__file__).resolve().parents[2], timeout=900)
     result["backend_tests"] = {"exit_code": proc.returncode, "summary": next((line.strip() for line in reversed(proc.stdout.splitlines()) if " passed" in line or " failed" in line), "No pytest summary"), "mocked_tests_are_real_inference": False}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")

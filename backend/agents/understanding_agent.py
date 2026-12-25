@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from backend.config import Settings
+from backend.verification.ocr_reader import read_image_with_ocr
 from backend.processing.image_preprocessing import preprocess_document_image
 from backend.processing.pdf_processor import extract_image_page, extract_pdf_pages
 from backend.processing.errors import invalid_document
@@ -46,6 +47,20 @@ class UnderstandingAgent:
             quality_scores[page.page_number] = quality["quality_score"]
             all_hidden_snippets.extend(page.hidden_text_snippets)
 
+            # Read each page once. Keep native text distinct from OCR for corroboration.
+            ocr = read_image_with_ocr(
+                page.image_path, self.settings.ocr_engine,
+                timeout_seconds=self.settings.ocr_timeout_seconds,
+                tesseract_command=self.settings.ocr_tesseract_command,
+            )
+            pre_meta["ocr"] = ocr.page_record(page.page_number)
+            use_ocr = not page.text.strip() and bool(ocr.text.strip()) and not ocr.error
+            lines = page.lines
+            if use_ocr:
+                lines = []
+                for line in ocr.lines:
+                    box = dict(zip(("x1", "y1", "x2", "y2"), line.bbox)) if line.bbox else None
+                    lines.append({"text": line.text, "bbox": box, "confidence": line.confidence})
             page_records.append(
                 {
                     "page_number": page.page_number,
@@ -53,8 +68,9 @@ class UnderstandingAgent:
                     "preprocessed_path": str(pre_path),
                     "width": page.width,
                     "height": page.height,
-                    "text": page.text,
-                    "lines": page.lines,
+                    "text": ocr.text if use_ocr else page.text,
+                    "text_source": "ocr" if use_ocr else "native",
+                    "lines": lines,
                     "hidden_text_snippets": page.hidden_text_snippets,
                     "preprocessing": pre_meta,
                     "quality": quality,
@@ -68,5 +84,6 @@ class UnderstandingAgent:
             "pages": page_records,
             "quality_scores": quality_scores,
             "all_hidden_snippets": all_hidden_snippets,
-            "full_text": "\n\n".join(p["text"] for p in page_records if p["text"].strip()),
+            "full_text": "\n\n".join(text for p in page_records for text in
+                                   dict.fromkeys((p["text"], p["preprocessing"]["ocr"]["text"])) if text.strip()),
         }

@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "phase5/**"]
 
 permissions:
   contents: read
@@ -11,7 +11,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,12 +20,23 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Install lint and configuration checks
+        run: python -m pip install ruff==0.5.4 PyYAML
+      - name: Validate dependencies, imports and configuration
+        run: |
+          python -m pip check
+          python -m scripts.validate_configuration
+          python -m ruff check backend evaluation scripts colab/scripts tests
+      - name: Compile Python
+        run: python -m compileall -q backend evaluation scripts colab/scripts
       - name: Run tests
         run: python -m pytest -q
       - name: Bandit
-        run: python -m bandit -r backend evaluation scripts -ll
-      - name: pip-audit
+        run: python -m bandit -r backend evaluation scripts colab/scripts -ll
+      - name: Dependency audit
         run: python -m pip_audit
+      - name: Secret scan
+        run: python -m scripts.secret_scan
 
   frontend:
     runs-on: ubuntu-22.04
@@ -44,5 +55,7 @@ jobs:
         run: npm ci
       - name: Type-check
         run: npx tsc --noEmit
+      - name: Test workflow views
+        run: npm test
       - name: Build
         run: npm run build

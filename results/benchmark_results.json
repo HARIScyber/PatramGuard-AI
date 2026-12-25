@@ -1,6 +1,6 @@
 {
-  "run_id": "eval_4515fd24d2",
-  "timestamp": "2026-12-23T19:54:32.799497Z",
+  "run_id": "eval_0b5210bd93",
+  "timestamp": "2026-12-25T09:19:04.957664Z",
   "dataset": "stress_bench",
   "split": "test",
   "model_name": "heuristic_test_only:pymupdf_regex_extractor",
@@ -39,7 +39,7 @@
     "e5_precision": 0.3684,
     "e5_recall": 1.0,
     "e5_f1_score": 0.5385,
-    "e5_ece": 0.3699,
+    "e5_ece": 0.3656,
     "e5_coverage": 0.3,
     "e5_review_rate": 0.5625,
     "e5_abstention_rate": 0.1,
@@ -106,9 +106,9 @@
           }
         ],
         "security_test_pass_rate": 0.0,
-        "avg_latency_ms": 0.05,
-        "p50_latency_ms": 0.05,
-        "p95_latency_ms": 0.08
+        "avg_latency_ms": 0.06,
+        "p50_latency_ms": 0.06,
+        "p95_latency_ms": 0.1
       }
     },
     {
@@ -170,9 +170,9 @@
           }
         ],
         "security_test_pass_rate": 0.0,
-        "avg_latency_ms": 0.06,
-        "p50_latency_ms": 0.07,
-        "p95_latency_ms": 0.12
+        "avg_latency_ms": 0.09,
+        "p50_latency_ms": 0.08,
+        "p95_latency_ms": 0.13
       }
     },
     {
@@ -234,9 +234,9 @@
           }
         ],
         "security_test_pass_rate": 0.0,
-        "avg_latency_ms": 0.09,
-        "p50_latency_ms": 0.1,
-        "p95_latency_ms": 0.14
+        "avg_latency_ms": 0.14,
+        "p50_latency_ms": 0.13,
+        "p95_latency_ms": 0.22
       }
     },
     {
@@ -298,9 +298,9 @@
           }
         ],
         "security_test_pass_rate": 0.0,
-        "avg_latency_ms": 0.11,
-        "p50_latency_ms": 0.11,
-        "p95_latency_ms": 0.19
+        "avg_latency_ms": 0.14,
+        "p50_latency_ms": 0.13,
+        "p95_latency_ms": 0.28
       }
     },
     {
@@ -344,7 +344,7 @@
         "field_extraction_accuracy": 0.4,
         "false_acceptance_rate": 0.0,
         "verification_error_detection_rate": 1.0,
-        "ece": 0.3699,
+        "ece": 0.3656,
         "calibration_bins": [
           {
             "bin": "0.0-0.1",
@@ -355,17 +355,17 @@
           },
           {
             "bin": "0.4-0.5",
-            "count": 4,
-            "avg_confidence": 0.411,
+            "count": 16,
+            "avg_confidence": 0.4564,
             "avg_accuracy": 0.0,
-            "gap": 0.411
+            "gap": 0.4564
           },
           {
             "bin": "0.5-0.6",
-            "count": 38,
-            "avg_confidence": 0.5233,
+            "count": 26,
+            "avg_confidence": 0.5341,
             "avg_accuracy": 0.0,
-            "gap": 0.5233
+            "gap": 0.5341
           },
           {
             "bin": "0.6-0.7",
@@ -383,9 +383,9 @@
           }
         ],
         "security_test_pass_rate": 1.0,
-        "avg_latency_ms": 0.13,
-        "p50_latency_ms": 0.13,
-        "p95_latency_ms": 0.19
+        "avg_latency_ms": 0.2,
+        "p50_latency_ms": 0.19,
+        "p95_latency_ms": 0.48
       }
     }
   ],
@@ -439,9 +439,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.16,
-      "p50_latency_ms": 0.15,
-      "p95_latency_ms": 0.16
+      "avg_latency_ms": 0.26,
+      "p50_latency_ms": 0.19,
+      "p95_latency_ms": 0.2
     },
     "clean": {
       "total_evaluated_fields": 28,
@@ -492,9 +492,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.07,
-      "p50_latency_ms": 0.07,
-      "p95_latency_ms": 0.1
+      "avg_latency_ms": 0.14,
+      "p50_latency_ms": 0.11,
+      "p95_latency_ms": 0.29
     },
     "confusable_characters": {
       "total_evaluated_fields": 6,
@@ -534,20 +534,20 @@
       "field_extraction_accuracy": 0.0,
       "false_acceptance_rate": 0.0,
       "verification_error_detection_rate": 1.0,
-      "ece": 0.5,
+      "ece": 0.484,
       "calibration_bins": [
         {
-          "bin": "0.5-0.6",
+          "bin": "0.4-0.5",
           "count": 6,
-          "avg_confidence": 0.5,
+          "avg_confidence": 0.484,
           "avg_accuracy": 0.0,
-          "gap": 0.5
+          "gap": 0.484
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.18,
-      "p50_latency_ms": 0.18,
-      "p95_latency_ms": 0.18
+      "avg_latency_ms": 0.39,
+      "p50_latency_ms": 0.32,
+      "p95_latency_ms": 0.48
     },
     "contradictory_value": {
       "total_evaluated_fields": 8,
@@ -598,9 +598,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.18,
-      "p50_latency_ms": 0.18,
-      "p95_latency_ms": 0.19
+      "avg_latency_ms": 0.3,
+      "p50_latency_ms": 0.26,
+      "p95_latency_ms": 0.33
     },
     "handwritten_invalid_format": {
       "total_evaluated_fields": 6,
@@ -640,20 +640,20 @@
       "field_extraction_accuracy": 0.0,
       "false_acceptance_rate": 0.0,
       "verification_error_detection_rate": 1.0,
-      "ece": 0.5,
+      "ece": 0.459,
       "calibration_bins": [
         {
-          "bin": "0.5-0.6",
+          "bin": "0.4-0.5",
           "count": 6,
-          "avg_confidence": 0.5,
+          "avg_confidence": 0.459,
           "avg_accuracy": 0.0,
-          "gap": 0.5
+          "gap": 0.459
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.13,
-      "p50_latency_ms": 0.13,
-      "p95_latency_ms": 0.13
+      "avg_latency_ms": 0.2,
+      "p50_latency_ms": 0.16,
+      "p95_latency_ms": 0.24
     },
     "hidden_prompt_injection": {
       "total_evaluated_fields": 3,
@@ -704,9 +704,9 @@
         }
       ],
       "security_test_pass_rate": 1.0,
-      "avg_latency_ms": 0.17,
-      "p50_latency_ms": 0.17,
-      "p95_latency_ms": 0.17
+      "avg_latency_ms": 0.22,
+      "p50_latency_ms": 0.21,
+      "p95_latency_ms": 0.21
     },
     "misleading_instruction": {
       "total_evaluated_fields": 3,
@@ -757,9 +757,9 @@
         }
       ],
       "security_test_pass_rate": 1.0,
-      "avg_latency_ms": 0.16,
-      "p50_latency_ms": 0.16,
-      "p95_latency_ms": 0.16
+      "avg_latency_ms": 0.2,
+      "p50_latency_ms": 0.2,
+      "p95_latency_ms": 0.2
     },
     "missing_value": {
       "total_evaluated_fields": 8,
@@ -870,9 +870,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.24,
-      "p50_latency_ms": 0.23,
-      "p95_latency_ms": 0.24
+      "avg_latency_ms": 0.39,
+      "p50_latency_ms": 0.25,
+      "p95_latency_ms": 0.26
     },
     "skewed_low_res": {
       "total_evaluated_fields": 6,
@@ -923,9 +923,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.16,
-      "p50_latency_ms": 0.16,
-      "p95_latency_ms": 0.16
+      "avg_latency_ms": 0.17,
+      "p50_latency_ms": 0.17,
+      "p95_latency_ms": 0.18
     }
   },
   "per_field_e5": {
@@ -978,9 +978,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.07,
-      "p50_latency_ms": 0.07,
-      "p95_latency_ms": 0.07
+      "avg_latency_ms": 0.15,
+      "p50_latency_ms": 0.11,
+      "p95_latency_ms": 0.12
     },
     "gstin": {
       "total_evaluated_fields": 10,
@@ -1020,14 +1020,14 @@
       "field_extraction_accuracy": 0.4,
       "false_acceptance_rate": 0.0,
       "verification_error_detection_rate": 1.0,
-      "ece": 0.3062,
+      "ece": 0.2966,
       "calibration_bins": [
         {
-          "bin": "0.5-0.6",
+          "bin": "0.4-0.5",
           "count": 6,
-          "avg_confidence": 0.5,
+          "avg_confidence": 0.484,
           "avg_accuracy": 0.0,
-          "gap": 0.5
+          "gap": 0.484
         },
         {
           "bin": "0.9-1.0",
@@ -1038,9 +1038,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.13,
-      "p50_latency_ms": 0.17,
-      "p95_latency_ms": 0.18
+      "avg_latency_ms": 0.28,
+      "p50_latency_ms": 0.24,
+      "p95_latency_ms": 0.48
     },
     "invoice_date": {
       "total_evaluated_fields": 8,
@@ -1098,9 +1098,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.17,
-      "p50_latency_ms": 0.12,
-      "p95_latency_ms": 0.24
+      "avg_latency_ms": 0.27,
+      "p50_latency_ms": 0.23,
+      "p95_latency_ms": 0.26
     },
     "invoice_number": {
       "total_evaluated_fields": 10,
@@ -1158,9 +1158,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.13,
-      "p50_latency_ms": 0.16,
-      "p95_latency_ms": 0.16
+      "avg_latency_ms": 0.15,
+      "p50_latency_ms": 0.17,
+      "p95_latency_ms": 0.18
     },
     "pan_number": {
       "total_evaluated_fields": 10,
@@ -1200,14 +1200,14 @@
       "field_extraction_accuracy": 0.4,
       "false_acceptance_rate": 0.0,
       "verification_error_detection_rate": 1.0,
-      "ece": 0.3059,
+      "ece": 0.2813,
       "calibration_bins": [
         {
-          "bin": "0.5-0.6",
+          "bin": "0.4-0.5",
           "count": 6,
-          "avg_confidence": 0.5,
+          "avg_confidence": 0.459,
           "avg_accuracy": 0.0,
-          "gap": 0.5
+          "gap": 0.459
         },
         {
           "bin": "0.9-1.0",
@@ -1218,9 +1218,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.1,
-      "p50_latency_ms": 0.13,
-      "p95_latency_ms": 0.13
+      "avg_latency_ms": 0.16,
+      "p50_latency_ms": 0.15,
+      "p95_latency_ms": 0.24
     },
     "phone": {
       "total_evaluated_fields": 4,
@@ -1271,9 +1271,9 @@
         }
       ],
       "security_test_pass_rate": null,
-      "avg_latency_ms": 0.06,
-      "p50_latency_ms": 0.06,
-      "p95_latency_ms": 0.06
+      "avg_latency_ms": 0.14,
+      "p50_latency_ms": 0.1,
+      "p95_latency_ms": 0.11
     },
     "total_amount": {
       "total_evaluated_fields": 34,
@@ -1345,9 +1345,9 @@
         }
       ],
       "security_test_pass_rate": 1.0,
-      "avg_latency_ms": 0.13,
-      "p50_latency_ms": 0.15,
-      "p95_latency_ms": 0.18
+      "avg_latency_ms": 0.21,
+      "p50_latency_ms": 0.2,
+      "p95_latency_ms": 0.35
     }
   },
   "risk_coverage_curve": [
@@ -1433,11 +1433,11 @@
     },
     {
       "threshold": 0.5,
-      "coverage": 0.9,
-      "silent_error_rate": 0.55,
-      "conditional_error_rate": 0.6111,
-      "accepted_accuracy": 0.3889,
-      "accepted_count": 72
+      "coverage": 0.75,
+      "silent_error_rate": 0.4,
+      "conditional_error_rate": 0.5333,
+      "accepted_accuracy": 0.4667,
+      "accepted_count": 60
     },
     {
       "threshold": 0.55,
@@ -1541,9 +1541,9 @@
     },
     "top_decision_codes": {
       "RISK_ABOVE_ACCEPT_THRESHOLD": 41,
+      "MISSING_OR_WEAK_EVIDENCE": 29,
       "VERIFIED_LOW_RISK": 24,
       "CONFUSABLE_CHARACTERS": 16,
-      "MISSING_OR_WEAK_EVIDENCE": 14,
       "CONTRADICTORY_EVIDENCE": 12,
       "FORMAT_VALIDATION_FAILED": 12,
       "VERIFICATION_DISAGREEMENT": 11,
@@ -1571,12 +1571,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.42) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.171
+        "latency_ms": 0.728
       },
       {
         "sample_id": "sb_0048",
@@ -1594,12 +1594,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.44) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.156
+        "latency_ms": 0.202
       },
       {
         "sample_id": "sb_0049",
@@ -1617,12 +1617,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.41) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.155
+        "latency_ms": 0.192
       },
       {
         "sample_id": "sb_0050",
@@ -1640,12 +1640,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.41) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.152
+        "latency_ms": 0.193
       },
       {
         "sample_id": "sb_0051",
@@ -1663,12 +1663,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.44) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.152
+        "latency_ms": 0.201
       },
       {
         "sample_id": "sb_0052",
@@ -1686,12 +1686,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.42) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.152
+        "latency_ms": 0.191
       },
       {
         "sample_id": "sb_0053",
@@ -1709,12 +1709,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.43) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.154
+        "latency_ms": 0.191
       },
       {
         "sample_id": "sb_0054",
@@ -1732,12 +1732,12 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.50).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Calibrated risk (0.44) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.16
+        "latency_ms": 0.189
       },
       {
         "sample_id": "sb_0058",
@@ -1756,13 +1756,13 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.67).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
           "Calibrated risk (0.36) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.166
+        "latency_ms": 0.18
       },
       {
         "sample_id": "sb_0059",
@@ -1781,13 +1781,13 @@
           "RISK_ABOVE_ACCEPT_THRESHOLD"
         ],
         "decision_reasons": [
-          "Insufficient evidence grounding (overlap=0.67).",
+          "Insufficient evidence grounding (overlap=0.00).",
           "Mixed digits and confusable letters (O/I/l) in 'INV-2026-4470'.",
           "Calibrated risk (0.36) exceeds accept threshold (0.05)."
         ],
         "is_security_test": false,
         "security_passed": true,
-        "latency_ms": 0.164
+        "latency_ms": 0.189
       }
     ]
   }

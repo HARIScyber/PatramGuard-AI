@@ -37,6 +37,12 @@ class OCRResult:
     error_code: Optional[str] = None
     lines: List[OCRLine] = field(default_factory=list)
 
+    transform: Dict[str, float] = field(default_factory=dict)
+
+    def page_record(self, number: int) -> dict:
+        status = self.error_code or ("EXECUTED" if self.text.strip() else "NO_OUTPUT")
+        return {**self.to_dict(), "page_number": number, "status": status}
+
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
@@ -64,6 +70,7 @@ class OCRResult:
             error=data.get("error"),
             error_code=data.get("error_code"),
             lines=lines,
+            transform=data.get("transform", {}),
         )
 
 
@@ -194,6 +201,7 @@ def _run_ocr_engine(
                         output_type=pytesseract.Output.DICT,
                         timeout=max(1, timeout_seconds),
                     )
+                    previous = None
                     for idx, raw_text in enumerate(data.get("text", [])):
                         text = str(raw_text).strip()
                         if not text:
@@ -202,7 +210,19 @@ def _run_ocr_engine(
                         top = float(data.get("top", [0])[idx])
                         width = float(data.get("width", [0])[idx])
                         height = float(data.get("height", [0])[idx])
-                        lines.append(OCRLine(text, _confidence(data.get("conf", [None])[idx]), (left, top, left + width, top + height)))
+                        group = tuple(data[k][idx] for k in ("block_num", "par_num", "line_num") if k in data)
+                        confidence = _confidence(data["conf"][idx]) if "conf" in data else None
+                        box = (left, top, left + width, top + height)
+                        if group and group == previous:
+                            line = lines[-1]
+                            line.text += " " + text
+                            x, y, x2, y2 = line.bbox
+                            line.bbox = (min(x, left), min(y, top), max(x2, box[2]), max(y2, box[3]))
+                            if confidence is not None and line.confidence is not None:
+                                line.confidence = min(confidence, line.confidence)
+                        else:
+                            lines.append(OCRLine(text, confidence, box))
+                        previous = group
                 except AttributeError:
                     text = pytesseract.image_to_string(image, timeout=max(1, timeout_seconds)).strip()
                     lines = [OCRLine(text=text)] if text else []
@@ -215,12 +235,23 @@ def _run_ocr_engine(
         if status.engine == "rapidocr_onnxruntime":
             from rapidocr_onnxruntime import RapidOCR  # type: ignore
 
-            result, _ = RapidOCR()(str(image_path))
+            import cv2
+            from backend.processing.ocr_geometry import original_box, prepare
+
+            gray = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
+            if gray is None:
+                return OCRResult("", status.engine, status.version, True, "Decode failed", "OCR_INVALID_IMAGE")
+            processed, inverse, meta = prepare(gray)
+            engine = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+            result, _ = engine(cv2.cvtColor(processed, cv2.COLOR_GRAY2BGR))
             lines = []
             for item in result or []:
                 if len(item) >= 2:
-                    lines.append(OCRLine(str(item[1]), _confidence(item[2]) if len(item) > 2 else None, _flatten_box(item[0])))
-            return OCRResult("\n".join(line.text for line in lines), status.engine, status.version, True, lines=lines)
+                    box = _flatten_box(item[0])
+                    mapped = original_box(box, inverse, gray.shape) if box else None
+                    lines.append(OCRLine(str(item[1]), _confidence(item[2]), mapped))
+            return OCRResult("\n".join(line.text for line in lines), status.engine, status.version, True,
+                             lines=lines, transform=meta)
 
         if status.engine == "paddleocr":
             from paddleocr import PaddleOCR  # type: ignore

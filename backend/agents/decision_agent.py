@@ -6,6 +6,7 @@ import uuid
 from typing import List
 
 from backend.decision.decision_engine import make_field_decision
+from backend.verification.labels import canonical
 from backend.risk.thresholds import RiskThresholds
 from backend.schemas.models import (
     EvidenceItem,
@@ -45,6 +46,28 @@ class DecisionAgent:
                 document_quarantined=document_quarantined,
                 prompt_injection_detected=prompt_injection_detected,
             )
+
+            ver.normalized_value = canonical(field.field_name, field.value) if field.value else None
+            ver.patram_value = None if is_mock_model else field.value
+            ver.model_confidence = None if is_mock_model else field.model_reported_confidence
+            ver.disagreement = bool(
+                ver.contradiction_detected or not ver.cross_field_valid
+                or (ver.ocr_agreement is not None and ver.ocr_agreement < self.thresholds.min_independent_agreement)
+                or (ver.independent_value is not None and ver.independent_agreement < self.thresholds.min_independent_agreement)
+                or (ver.crop_agreement is not None and ver.crop_agreement < self.thresholds.min_crop_agreement)
+            )
+            if ver.ocr_execution_status == "FAILED":
+                ver.verification_status = "PROCESSING_ERROR"
+            elif ver.disagreement:
+                ver.verification_status = "CONFLICTING_EVIDENCE"
+            elif not ver.evidence_grounded:
+                ver.verification_status = "MISSING_EVIDENCE"
+            elif decision.value == "ACCEPT":
+                ver.verification_status = "VERIFIED"
+            elif not ver.format_valid or decision.value == "ABSTAIN":
+                ver.verification_status = "FAILED_VERIFICATION"
+            else:
+                ver.verification_status = "NEEDS_REVIEW"
 
             pii_info = detect_pii(field.value or "")
             masked = mask_sensitive_value(field.value) if pii_info["detected"] else field.value

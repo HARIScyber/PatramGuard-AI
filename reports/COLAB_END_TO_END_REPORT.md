@@ -1,11 +1,9 @@
 # Colab End-to-End Validation Report
 
 **Date:** 2026-12-25 IST
-**Status:** `NOT_RUN — awaiting authorized interactive Colab session`
+**Status:** `NOT_RUN ? awaiting user-run Colab session`
 **Classification:** `LOCAL_MVP`
 
-The Colab notebook can run the genuine Patram model and Tesseract, then pass the resulting extraction fields and OCR text through this checkout's `VerificationAgent`, `RiskAgent`, and `DecisionAgent`. It reports only decision metadata and redacts extracted values from exported artifacts.
+The official Transformers adapter class in this checkout now matches the documented `AutoModelForImageTextToText` model path. That code-level match is not execution evidence. The Colab helper runs genuine model output through VerificationAgent, RiskAgent and DecisionAgent, and can separately invoke `scripts/verify_real_patram.py` to exercise the PatramClient adapter. It does not invoke the authenticated document extraction API, or verify upload ownership, database persistence and API audit records.
 
-That is a partial evidence workflow. The current `c852285` baseline includes the newer auth/ownership/resource controls, OCR worker, benchmark, CI workflow, and updates the local Transformers adapter to `AutoModelForImageTextToText`. The E2E helper now also runs the repository's `scripts/verify_real_patram.py` smoke check after direct inference. Full API/DB/auth/ownership/Redis workflow execution still requires actual Colab evidence; it is not claimed until then.
-
-No Colab account was accessed, no runtime was allocated, and no model/OCR/E2E result exists yet. All six planned document classes remain untested on genuine inference.
+No Colab runtime, gated model credential or model weights were accessed in this audit. Genuine OCR and inference remain unverified. See `COLAB_READINESS_AUDIT.md`, `PATRAM_INFERENCE_READINESS_REPORT.md` and `FINAL_REMAINING_TASKS.md`.

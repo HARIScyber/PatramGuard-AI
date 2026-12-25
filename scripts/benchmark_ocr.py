@@ -14,8 +14,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.verification.independent_reader import extract_field_value_from_text
-from backend.verification.ocr_reader import OCRResult, read_image_with_ocr
 
 
 def _edit_distance(left: str, right: str) -> int:
@@ -65,6 +63,8 @@ def _render_case(case: Dict[str, Any], output_dir: Path) -> List[Path]:
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
     font_path = _font_path()
+    if case["category"] == "multilingual_code_mixed" and Path("C:/Windows/Fonts/Nirmala.ttf").exists():
+        font_path = Path("C:/Windows/Fonts/Nirmala.ttf")
     font = ImageFont.truetype(str(font_path), 42) if font_path else ImageFont.load_default()
     paths: List[Path] = []
     page_texts = case.get("pages") or [case["text"]]
@@ -76,8 +76,10 @@ def _render_case(case: Dict[str, Any], output_dir: Path) -> List[Path]:
             draw.text((80, y), line, fill="black", font=font)
             y += 70
         category = case["category"]
-        if category == "low_resolution":
-            image = image.resize((900, 350)).resize((1800, 700))
+        if category == "rotated":
+            image = image.transpose(Image.Transpose.ROTATE_270)
+        elif category == "low_resolution":
+            image = image.resize((720, 280))
         elif category == "blurred":
             image = image.filter(ImageFilter.GaussianBlur(radius=2.0))
         elif category == "skewed":
@@ -106,16 +108,31 @@ def _render_case(case: Dict[str, Any], output_dir: Path) -> List[Path]:
         path = output_dir / f"{case['id']}_p{page_index}.png"
         image.save(path)
         paths.append(path)
+    if category == "multi_page":
+        import pymupdf
+        from backend.processing.pdf_processor import extract_pdf_pages
+
+        pdf = output_dir / f"{case['id']}.pdf"
+        with pymupdf.open() as doc:
+            for path in paths:
+                page = doc.new_page(width=864, height=336)
+                page.insert_image(page.rect, filename=str(path))
+            doc.save(pdf)
+        parsed = extract_pdf_pages(pdf, output_dir, case["id"] + "_render")
+        return [p.image_path for p in parsed.pages]
     return paths
 
 
 def _measure_case(case: Dict[str, Any], image_paths: List[Path], engine: str, timeout: int) -> Dict[str, Any]:
+    from backend.verification.independent_reader import extract_field_value_from_text
+    from backend.verification.ocr_reader import OCRResult, read_image_with_ocr
+
     started = time.perf_counter()
     results: List[OCRResult] = [read_image_with_ocr(path, engine, timeout_seconds=timeout) for path in image_paths]
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
     combined_text = "\n".join(result.text for result in results if result.text)
     expected = case["text"]
-    executed = all(result.available and not result.error and result.text.strip() for result in results)
+    executed = bool(results) and all(result.available and not result.error and result.text.strip() for result in results)
     field_results = {}
     for field_name, expected_value in case.get("fields", {}).items():
         actual_value = extract_field_value_from_text(field_name, combined_text)
@@ -127,7 +144,8 @@ def _measure_case(case: Dict[str, Any], image_paths: List[Path], engine: str, ti
     return {
         "id": case["id"],
         "category": case["category"],
-        "status": "EXECUTED" if executed else (results[0].error_code if results else "OCR_FAILURE"),
+        "status": "EXECUTED" if executed else next((r.error_code for r in results if r.error_code), "NO_OUTPUT"),
+        "pages": [r.page_record(i) for i, r in enumerate(results, 1)],
         "engine": results[0].engine if results else "none",
         "version": results[0].version if results else "n/a",
         "cer": _cer(expected, combined_text) if executed else None,

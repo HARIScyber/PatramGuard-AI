@@ -47,6 +47,9 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ task, question: question || null }),
     }),
+  audit: (id: string) => req<{ audit_trail: Array<{ stage: string; status: string; created_at: string }> }>(
+    `/api/v1/documents/${id}`
+  ),
   getResults: (documentId: string) =>
     req<{
       document: DocumentSummary;

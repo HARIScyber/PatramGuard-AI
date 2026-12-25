@@ -1,0 +1,1148 @@
+{
+  "manifest": "datasets\\ocr_benchmark\\manifest.json",
+  "engine_requested": "rapidocr_onnxruntime",
+  "summary": {
+    "measured": true,
+    "case_count": 18,
+    "executed_count": 18,
+    "failure_rate": 0.0,
+    "mean_cer": 0.0156,
+    "mean_wer": 0.115,
+    "mean_latency_ms": 2660.04,
+    "field_accuracy": 0.9545
+  },
+  "cases": [
+    {
+      "id": "clean_printed",
+      "category": "clean_printed",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1001\nTotal Amount: 100.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1001",
+              "confidence": 0.9965354229013125,
+              "bbox": [
+                81.0,
+                86.0,
+                569.0,
+                125.0
+              ]
+            },
+            {
+              "text": "Total Amount: 100.00",
+              "confidence": 0.996099105477333,
+              "bbox": [
+                79.0,
+                155.0,
+                481.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "100.00",
+          "actual": "100.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2306.14,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "low_resolution",
+      "category": "low_resolution",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number:INV-1002\nTotal Amount:200.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number:INV-1002",
+              "confidence": 0.9729386127513387,
+              "bbox": [
+                31.666666666666668,
+                33.333333333333336,
+                228.88888888888889,
+                50.0
+              ]
+            },
+            {
+              "text": "Total Amount:200.00",
+              "confidence": 0.9773800184852198,
+              "bbox": [
+                31.111111111111114,
+                61.111111111111114,
+                192.22222222222223,
+                78.33333333333334
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.8
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.044444444444444446,
+      "wer": 0.6666666666666666,
+      "field_results": {
+        "total_amount": {
+          "expected": "200.00",
+          "actual": "200.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2166.48,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "blurred",
+      "category": "blurred",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "InvoiceNumber:INV-1003\nTotalAmount:300.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "InvoiceNumber:INV-1003",
+              "confidence": 0.9752991497516632,
+              "bbox": [
+                82.0,
+                87.0,
+                570.0,
+                125.0
+              ]
+            },
+            {
+              "text": "TotalAmount:300.00",
+              "confidence": 0.9936455455091264,
+              "bbox": [
+                79.0,
+                153.0,
+                482.0,
+                197.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.08888888888888889,
+      "wer": 1.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "300.00",
+          "actual": "300.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2080.05,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "skewed",
+      "category": "skewed",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1004\nTotal Amount: 400.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1004",
+              "confidence": 0.984150526424249,
+              "bbox": [
+                90.65880993188183,
+                234.1403922530584,
+                581.8776973655697,
+                333.64224793585527
+              ]
+            },
+            {
+              "text": "Total Amount: 400.00",
+              "confidence": 0.9950457990169526,
+              "bbox": [
+                99.20179007907514,
+                314.60096451265474,
+                501.4595672653589,
+                406.0965631765649
+              ]
+            }
+          ],
+          "transform": {
+            "angle": -7.01,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "400.00",
+          "actual": "400.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2789.97,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "noisy",
+      "category": "noisy",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1005\nTotal Amount: 500.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1005",
+              "confidence": 0.9973288004597028,
+              "bbox": [
+                81.0,
+                85.0,
+                572.0,
+                125.0
+              ]
+            },
+            {
+              "text": "Total Amount: 500.00",
+              "confidence": 0.997393223643303,
+              "bbox": [
+                79.0,
+                155.0,
+                481.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "500.00",
+          "actual": "500.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2018.63,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "faint_text",
+      "category": "faint_text",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1006\nTotal Amount: 600.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1006",
+              "confidence": 0.9939021567503611,
+              "bbox": [
+                81.0,
+                86.0,
+                572.0,
+                125.0
+              ]
+            },
+            {
+              "text": "Total Amount: 600.00",
+              "confidence": 0.9963700383901596,
+              "bbox": [
+                79.0,
+                155.0,
+                481.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "600.00",
+          "actual": "600.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2052.48,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "multi_page",
+      "category": "multi_page",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Page 1\nInvoice Number: INV-1007\nTotal Amount: 700.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Page 1",
+              "confidence": 0.9824576477209727,
+              "bbox": [
+                77.0,
+                82.0,
+                217.0,
+                133.0
+              ]
+            },
+            {
+              "text": "Invoice Number: INV-1007",
+              "confidence": 0.970894123117129,
+              "bbox": [
+                82.0,
+                156.0,
+                572.0,
+                194.0
+              ]
+            },
+            {
+              "text": "Total Amount: 700.00",
+              "confidence": 0.9962166666984558,
+              "bbox": [
+                79.0,
+                223.0,
+                481.0,
+                267.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        },
+        {
+          "text": "Page 2\nTax: 70.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Page 2",
+              "confidence": 0.9997037649154663,
+              "bbox": [
+                77.0,
+                80.0,
+                219.0,
+                134.0
+              ]
+            },
+            {
+              "text": "Tax: 70.00",
+              "confidence": 0.9993607223033905,
+              "bbox": [
+                78.0,
+                154.0,
+                278.0,
+                196.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 2,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "700.00",
+          "actual": "700.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 4876.1,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "table",
+      "category": "table",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Item | Qty| Amount\nPaper | 2 | 50.00\nTotal Amount: 50.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Item | Qty| Amount",
+              "confidence": 0.9461958491139941,
+              "bbox": [
+                81.0,
+                86.0,
+                442.0,
+                130.0
+              ]
+            },
+            {
+              "text": "Paper | 2 | 50.00",
+              "confidence": 0.9544451201663298,
+              "bbox": [
+                81.0,
+                156.0,
+                388.0,
+                200.0
+              ]
+            },
+            {
+              "text": "Total Amount: 50.00",
+              "confidence": 0.9973293856570595,
+              "bbox": [
+                83.0,
+                228.0,
+                455.0,
+                266.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.017543859649122806,
+      "wer": 0.15384615384615385,
+      "field_results": {
+        "total_amount": {
+          "expected": "50.00",
+          "actual": "50.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3808.31,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "handwritten_style",
+      "category": "handwritten_style",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1008\nTotal Amount: 800.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1008",
+              "confidence": 0.9811373576521873,
+              "bbox": [
+                102.35069025644245,
+                88.61364253729386,
+                594.4475661909185,
+                145.72492849898566
+              ]
+            },
+            {
+              "text": "Total Amount: 800.00",
+              "confidence": 0.9934236139059067,
+              "bbox": [
+                96.8048545161026,
+                156.46752028448486,
+                499.13105350237254,
+                215.43480567804707
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 2.0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "800.00",
+          "actual": "800.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3038.97,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "multilingual_code_mixed",
+      "category": "multilingual_code_mixed",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: INV-1009\ng TxIf Total Amount: 900.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: INV-1009",
+              "confidence": 0.9986801743507385,
+              "bbox": [
+                80.0,
+                93.0,
+                572.0,
+                131.0
+              ]
+            },
+            {
+              "text": "g TxIf Total Amount: 900.00",
+              "confidence": 0.9464742044607798,
+              "bbox": [
+                77.0,
+                146.0,
+                649.0,
+                213.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.12962962962962962,
+      "wer": 0.25,
+      "field_results": {
+        "total_amount": {
+          "expected": "900.00",
+          "actual": null,
+          "correct": false
+        }
+      },
+      "latency_ms": 3343.76,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "rotated",
+      "category": "rotated",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number: AX-5001\nTotal Amount: 510.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number: AX-5001",
+              "confidence": 0.9961856940518254,
+              "bbox": [
+                574.5,
+                81.99999999999996,
+                611.5,
+                553.0
+              ]
+            },
+            {
+              "text": "Total Amount: 510.00",
+              "confidence": 0.9994925200939179,
+              "bbox": [
+                502.5,
+                79.99999999999997,
+                544.5,
+                480.99999999999994
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 90,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "510.00",
+          "actual": "510.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 3903.52,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "partial",
+      "category": "partial",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Invoice Number:\nTotal Amount: 125.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Invoice Number:",
+              "confidence": 0.9987558484077453,
+              "bbox": [
+                81.0,
+                86.0,
+                383.0,
+                126.0
+              ]
+            },
+            {
+              "text": "Total Amount: 125.00",
+              "confidence": 0.9955086261034012,
+              "bbox": [
+                79.0,
+                155.0,
+                480.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "invoice_number": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        },
+        "total_amount": {
+          "expected": "125.00",
+          "actual": "125.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2819.2,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "numerical",
+      "category": "numerical",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Subtotal: 1,018.08\nTotal Amount: 1,108.80",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Subtotal: 1,018.08",
+              "confidence": 0.9970791902807024,
+              "bbox": [
+                82.0,
+                86.0,
+                419.0,
+                126.0
+              ]
+            },
+            {
+              "text": "Total Amount: 1,108.80",
+              "confidence": 0.9982344128868796,
+              "bbox": [
+                79.0,
+                155.0,
+                514.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "subtotal": {
+          "expected": "1,018.08",
+          "actual": "1,018.08",
+          "correct": true
+        },
+        "total_amount": {
+          "expected": "1,108.80",
+          "actual": "1,108.80",
+          "correct": true
+        }
+      },
+      "latency_ms": 2011.58,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "receipt",
+      "category": "receipt",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Receipt\nTotal: 72.50",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Receipt",
+              "confidence": 0.9998832089560372,
+              "bbox": [
+                77.0,
+                81.0,
+                227.0,
+                134.0
+              ]
+            },
+            {
+              "text": "Total: 72.50",
+              "confidence": 0.9997091044982275,
+              "bbox": [
+                77.0,
+                155.0,
+                302.0,
+                196.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": "72.50",
+          "actual": "72.50",
+          "correct": true
+        }
+      },
+      "latency_ms": 1961.93,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "certificate",
+      "category": "certificate",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Certificate\nCertificate Number: CERT-472",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Certificate",
+              "confidence": 0.9989242878827181,
+              "bbox": [
+                81.0,
+                87.0,
+                269.0,
+                126.0
+              ]
+            },
+            {
+              "text": "Certificate Number: CERT-472",
+              "confidence": 0.9990148331437793,
+              "bbox": [
+                82.0,
+                157.0,
+                649.0,
+                194.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "certificate_number": {
+          "expected": "CERT-472",
+          "actual": "CERT-472",
+          "correct": true
+        }
+      },
+      "latency_ms": 2125.27,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "financial",
+      "category": "financial",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Statement\nAmount Paid: 250.00\nBalance Due: 50.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Statement",
+              "confidence": 0.9997451305389404,
+              "bbox": [
+                80.0,
+                85.0,
+                276.0,
+                126.0
+              ]
+            },
+            {
+              "text": "Amount Paid: 250.00",
+              "confidence": 0.9973457016442951,
+              "bbox": [
+                82.0,
+                156.0,
+                469.0,
+                194.0
+              ]
+            },
+            {
+              "text": "Balance Due: 50.00",
+              "confidence": 0.9869614972008599,
+              "bbox": [
+                81.0,
+                223.0,
+                445.0,
+                267.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "amount_paid": {
+          "expected": "250.00",
+          "actual": "250.00",
+          "correct": true
+        },
+        "balance_due": {
+          "expected": "50.00",
+          "actual": "50.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2074.88,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "ambiguous",
+      "category": "ambiguous",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "Total: 64.00\nGrand Total: 59.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "Total: 64.00",
+              "confidence": 0.9993622303009033,
+              "bbox": [
+                80.0,
+                85.0,
+                302.0,
+                126.0
+              ]
+            },
+            {
+              "text": "Grand Total: 59.00",
+              "confidence": 0.9661962853537666,
+              "bbox": [
+                80.0,
+                155.0,
+                428.0,
+                195.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "total_amount": {
+          "expected": null,
+          "actual": null,
+          "correct": true
+        }
+      },
+      "latency_ms": 2096.38,
+      "peak_memory_mb": null,
+      "errors": []
+    },
+    {
+      "id": "adversarial",
+      "category": "adversarial",
+      "status": "EXECUTED",
+      "pages": [
+        {
+          "text": "PO Number: 54321\nSubtotal: 501.00\nInvoice No: AX-59\nTotal: 599.00",
+          "engine": "rapidocr_onnxruntime",
+          "version": "1.4.4",
+          "available": true,
+          "error": null,
+          "error_code": null,
+          "lines": [
+            {
+              "text": "PO Number: 54321",
+              "confidence": 0.9814306423068047,
+              "bbox": [
+                82.0,
+                87.0,
+                438.0,
+                124.0
+              ]
+            },
+            {
+              "text": "Subtotal: 501.00",
+              "confidence": 0.998448096215725,
+              "bbox": [
+                82.0,
+                158.0,
+                382.0,
+                193.0
+              ]
+            },
+            {
+              "text": "Invoice No: AX-59",
+              "confidence": 0.9828634788008297,
+              "bbox": [
+                79.0,
+                223.0,
+                418.0,
+                267.0
+              ]
+            },
+            {
+              "text": "Total: 599.00",
+              "confidence": 0.999097072161161,
+              "bbox": [
+                78.0,
+                296.0,
+                324.0,
+                334.0
+              ]
+            }
+          ],
+          "transform": {
+            "angle": 0,
+            "scale": 1.0
+          },
+          "page_number": 1,
+          "status": "EXECUTED"
+        }
+      ],
+      "engine": "rapidocr_onnxruntime",
+      "version": "1.4.4",
+      "cer": 0.0,
+      "wer": 0.0,
+      "field_results": {
+        "invoice_number": {
+          "expected": "AX-59",
+          "actual": "AX-59",
+          "correct": true
+        },
+        "total_amount": {
+          "expected": "599.00",
+          "actual": "599.00",
+          "correct": true
+        }
+      },
+      "latency_ms": 2407.07,
+      "peak_memory_mb": null,
+      "errors": []
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import stat
 import zipfile
 from pathlib import Path, PurePosixPath
 
-SECRET_PATTERNS = [re.compile(r"\bhf_[A-Za-z0-9]{20,}\b"), re.compile(r"\bAKIA[0-9A-Z]{16}\b"), re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")]
+SECRET_PATTERNS = [re.compile(r"(?i)\bhf_[A-Za-z0-9]{20,}\b"), re.compile(r"\bAKIA[0-9A-Z]{16}\b"), re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), re.compile(r"(?i)bearer\s+[A-Za-z0-9._~-]{20,}"), re.compile(r"(?i)(?:api[_-]?key|access[_-]?token|password)\s*[:=]\s*[^\s\",}]{12,}") ]
 ALLOWED_SUFFIXES = {".json", ".md", ".txt", ".csv"}
 
 
@@ -20,7 +20,7 @@ def sha(data: bytes) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("archive", type=Path)
-    ap.add_argument("--sha256", help="Expected archive SHA-256 from the Colab output.")
+    ap.add_argument("--sha256", required=True, help="Expected archive SHA-256 from the Colab output.")
     ap.add_argument("--destination", type=Path, default=Path("reports/colab_gpu"))
     args = ap.parse_args()
     if args.archive.stat().st_size > 100 * 1024 * 1024:
@@ -38,7 +38,7 @@ def main() -> int:
             raise SystemExit("Duplicate archive paths")
         for info in infos:
             p = PurePosixPath(info.filename)
-            if p.is_absolute() or ".." in p.parts or len(p.parts) != 1 or p.name in {"", "."}:
+            if p.is_absolute() or ".." in p.parts or "\\" in info.filename or ":" in info.filename or len(p.parts) != 1 or p.name in {"", "."}:
                 raise SystemExit(f"Unsafe path: {info.filename}")
             if p.name != "manifest.json" and p.suffix.lower() not in ALLOWED_SUFFIXES:
                 raise SystemExit(f"Unexpected file type: {info.filename}")

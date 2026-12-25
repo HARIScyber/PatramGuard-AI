@@ -89,6 +89,12 @@ class RawExtractedField(BaseModel):
 
 
 class VerificationOutcome(BaseModel):
+    verification_status: str = "NEEDS_REVIEW"
+    normalized_value: Optional[str] = None
+    patram_value: Optional[str] = None
+    model_confidence: Optional[float] = None
+    ocr_line_confidence: Optional[float] = None
+    disagreement: bool = False
     independent_value: Optional[str] = None
     independent_method: str = "pymupdf_text_layout"
     native_reader_value: Optional[str] = None
@@ -102,6 +108,7 @@ class VerificationOutcome(BaseModel):
     ocr_value: Optional[str] = None
     ocr_agreement: Optional[float] = None
     ocr_available: bool = False
+    ocr_shared_source: bool = False
     ocr_executed: bool = False
     ocr_execution_status: str = "NOT_REQUESTED"
     ocr_error: Optional[str] = None

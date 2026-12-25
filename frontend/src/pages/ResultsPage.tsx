@@ -1,3 +1,4 @@
+import { EmptyDocuments } from "./OverviewPage";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { DecisionBadge, RiskBar, SecurityBadge } from "../components/StatusBadge";
@@ -5,14 +6,18 @@ import { api } from "../services/api";
 import type { DocumentSummary, ExtractedField } from "../types/api";
 
 interface Props {
+  onUpload: () => void;
   selectedDocId: string | null;
   onSelectDoc: (id: string) => void;
+  onUpdated: () => void;
   onOpenEvidence: (id: string) => void;
 }
 
-export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Props) {
+export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence, onUpload, onUpdated }: Props) {
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
   const [activeDoc, setActiveDoc] = useState<DocumentSummary | null>(null);
+  const [audit, setAudit] = useState<Awaited<ReturnType<typeof api.audit>>["audit_trail"]>([]);
+  const [error, setError] = useState("");
   const [fields, setFields] = useState<ExtractedField[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<string>("ALL");
@@ -32,15 +37,21 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
 
   useEffect(() => {
     if (!selectedDocId) return;
+    let current = true;
     setLoading(true);
-    api
-      .getResults(selectedDocId)
-      .then((r) => {
+    setActiveDoc(null);
+    setError("");
+    Promise.all([api.getResults(selectedDocId), api.audit(selectedDocId)])
+      .then(([r, history]) => {
+        if (!current) return;
+        setAudit(history.audit_trail);
         setActiveDoc(r.document);
         setFields(r.fields);
         setCounts(r.decision_counts);
       })
-      .finally(() => setLoading(false));
+      .catch(() => { if (current) setError("Could not load results and history for this document."); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [selectedDocId]);
 
   const filtered = fields.filter((f) => filter === "ALL" || f.decision === filter);
@@ -50,7 +61,11 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
     await api.deleteDocument(id);
     setActiveDoc(null);
     setFields([]);
-    loadList();
+    onSelectDoc("");
+    onUpdated();
+    const remaining = await api.listDocuments();
+    setDocs(remaining.documents);
+    if (remaining.documents[0]) onSelectDoc(remaining.documents[0].document_id);
   };
 
   return (
@@ -98,7 +113,7 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
       </div>
 
       {!activeDoc ? (
-        <div className="empty-state">Upload a document first to inspect verified extraction results.</div>
+        <EmptyDocuments title={error || (loading ? "Loading results…" : "No results yet")} text="Open a verified document to inspect its extracted fields." onUpload={onUpload}/>
       ) : (
         <>
           <div className="grid-4">
@@ -133,6 +148,17 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
             </div>
           </div>
 
+          <div className="card">
+            <strong>{activeDoc.status}</strong> · {activeDoc.quarantined || !fields.length
+              ? "No extraction output available"
+              : activeDoc.is_mock_model ? "Rule-based extraction · Patram inference did not run" : activeDoc.model_used}
+            <details>
+              <summary>Audit history ({audit.length})</summary>
+              {audit.map((entry, index) => (
+                <div key={index}>{entry.created_at} · {entry.stage} · {entry.status}</div>
+              ))}
+            </details>
+          </div>
           {activeDoc.quarantined && (
             <div className="alert-box alert-error">
               <strong>Document Quarantined:</strong> Security policy blocked automatic acceptance.
@@ -205,13 +231,20 @@ export function ResultsPage({ selectedDocId, onSelectDoc, onOpenEvidence }: Prop
                         </td>
                         <td>
                           <DecisionBadge decision={f.decision} />
+                          <div className="small">Review · {f.review_status ?? "Unknown"}</div>
                         </td>
                         <td>
                           <RiskBar value={f.overall_risk} />
                         </td>
                         <td className="small">
                           <div>
-                            <span className="muted">Indep:</span>{" "}
+                            <strong>{f.verification.verification_status ?? "Status unavailable"}</strong>
+                            <div>OCR · {f.verification.ocr_execution_status ?? "Unknown"}</div>
+                            <div>{f.verification.ocr_engine} · {f.verification.ocr_value ?? "No value"}</div>
+                            {f.verification.ocr_line_confidence != null &&
+                              <div>Line confidence {(100 * f.verification.ocr_line_confidence).toFixed(1)}%</div>}
+                            {f.verification.ocr_shared_source && <div>Shared OCR source</div>}
+                            <span className="muted">Agreement</span>{" "}
                             <span className="mono">{(f.verification.independent_agreement * 100).toFixed(0)}%</span>
                             {f.verification.shared_model && (
                               <span className="badge badge-muted" style={{ marginLeft: 5 }}>

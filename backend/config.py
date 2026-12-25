@@ -28,6 +28,7 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{(PROJECT_ROOT / 'patramguard.db').as_posix()}"
     storage_root: str = str(PROJECT_ROOT / "storage")
+    benchmark_results_dir: str = str(PROJECT_ROOT / "results")
     max_upload_size_mb: int = 25
     allowed_extensions: str = ".pdf,.jpg,.jpeg,.png"
     document_retention_hours: int = 168
@@ -121,6 +122,8 @@ class Settings(BaseSettings):
 
     def validate_runtime_security(self) -> None:
         """Fail startup rather than silently running an unsecured production API."""
+        if self.require_distributed_controls and not self.redis_url.strip():
+            raise RuntimeError("REDIS_URL is required when distributed controls are mandatory.")
         if self.app_env.lower() != "production" or not self.auth_required_in_production:
             return
         if not self.auth_bootstrap_admin_key and not self.admin_api_key:

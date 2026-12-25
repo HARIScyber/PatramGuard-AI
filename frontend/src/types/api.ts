@@ -2,6 +2,7 @@ export type DecisionStatus = "ACCEPT" | "SEND_FOR_REVIEW" | "ABSTAIN" | "QUARANT
 export type SecurityStatus = "CLEAN" | "WARNING" | "BLOCKED" | "QUARANTINED";
 
 export interface SystemStatus {
+  ocr?: { available: boolean; engine: string; version: string };
   service: string;
   version: string;
   model: {
@@ -113,7 +114,17 @@ export interface ExtractedField {
     confusable_risk: number;
     risk_factors: string[];
   };
+  review_status?: string;
   verification: {
+    verification_status?: string;
+    ocr_execution_status?: string;
+    ocr_value?: string | null;
+    ocr_line_confidence?: number | null;
+    ocr_engine?: string;
+    ocr_shared_source?: boolean;
+    normalized_value?: string | null;
+    disagreement?: boolean;
+    contradiction_details?: string[];
     independent_value: string | null;
     independent_method: string;
     shared_model: boolean;
@@ -140,6 +151,7 @@ export interface ExtractedField {
 }
 
 export interface ReviewItem {
+  verification?: ExtractedField["verification"];
   review_id: string;
   document_id: string;
   field_id: string;
