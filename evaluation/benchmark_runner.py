@@ -7,6 +7,7 @@ import json
 import time
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from backend.config import PROJECT_ROOT, Settings, get_settings

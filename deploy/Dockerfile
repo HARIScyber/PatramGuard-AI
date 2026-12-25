@@ -20,6 +20,6 @@ COPY evaluation/ ./evaluation/
 COPY security_rules/ ./security_rules/
 COPY datasets/stress_tests/stress_bench_manifest.json ./datasets/stress_tests/
 COPY --from=web /web/dist ./frontend/dist
-RUN useradd --create-home --uid 10001 operator && mkdir /data && chown operator:operator /data
-USER operator
+RUN useradd --create-home --uid 10001 patramguard && mkdir /data && chown patramguard:patramguard /data
+USER patramguard
 CMD ["sh", "-c", "exec uvicorn backend.hosted:create_hosted_app --factory --host 0.0.0.0 --port \"$PORT\""]
