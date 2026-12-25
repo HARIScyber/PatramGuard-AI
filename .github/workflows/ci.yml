@@ -1,6 +1,6 @@
 name: CI
 
-on:
+"on":
   pull_request:
   push:
     branches: [main, "phase5/**"]
@@ -24,7 +24,7 @@ jobs:
           docker run --detach --name workspace -p 127.0.0.1:8000:8000 -e ADMIN_API_KEY patramguard-release
           trap 'docker logs workspace; docker rm -f workspace' EXIT
           base=http://127.0.0.1:8000
-          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 "$base/health"
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 "$base/health"
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/v1/documents")" = 401
           request=(curl -fsS -u "operator:$ADMIN_API_KEY" -H "X-Workspace-Request: 1")
           "${request[@]}" "$base/" | grep -q 'id="root"'

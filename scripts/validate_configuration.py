@@ -9,7 +9,7 @@ from backend.main import app
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    workflow = yaml.load((root / ".github/workflows/ci.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    workflow = yaml.safe_load((root / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
     for job in ("frontend", "backend"):
         assert workflow["jobs"][job]["steps"]
     assert "pull_request" in workflow["on"]

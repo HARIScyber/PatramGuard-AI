@@ -8,6 +8,7 @@ import shutil
 import sys
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 
@@ -82,11 +83,10 @@ def main() -> int:
                 pages = []
                 for i, page in enumerate(pdf):
                     pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
-                    image_path = Path(f"/tmp/colab_ocr_{path.stem}_{i + 1}.png")
-                    pix.save(image_path)
-                    page_result = _ocr_image(image_path)
-                    image_path.unlink(missing_ok=True)
-                    pages.append(page_result)
+                    with TemporaryDirectory(prefix="patramguard-page-") as temporary:
+                        image_path = Path(temporary) / "page.png"
+                        pix.save(image_path)
+                        pages.append(_ocr_image(image_path))
                 text = "\n".join(p["text"] for p in pages)
                 latency = round(sum(p["latency_ms"] for p in pages), 2)
                 boxes = [{"page": i + 1, **box} for i, p in enumerate(pages) for box in p["boxes"]]
