@@ -1,5 +1,7 @@
 """HTTPS, single-operator web workspace for container hosts."""
 
+import hashlib
+import os
 import secrets
 from base64 import b64encode
 
@@ -20,11 +22,26 @@ def operator_dependency(role):
     return authenticated_operator
 
 
+def login_verifier(admin_key: str) -> bytes:
+    """Select one login for this service. The blueprint verifier is for a random 256-bit credential."""
+    override = os.environ.get("WORKSPACE_PASSWORD")
+    hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+    if override is None and hostname and hostname == os.environ.get("WORKSPACE_LOGIN_HOST"):
+        digest = bytes.fromhex(os.environ["WORKSPACE_LOGIN_SHA256"])
+        if len(digest) != hashlib.sha256().digest_size:
+            raise ValueError("Invalid workspace login verifier")
+        return digest
+    password = admin_key if override is None else override
+    if len(password) < 32:
+        raise ValueError("Workspace passwords must have at least 32 characters")
+    return hashlib.sha256(b"Basic " + b64encode(("operator:" + password).encode())).digest()
+
+
 def create_hosted_app():
     settings = get_settings()
     if settings.app_env != "production" or len(settings.admin_api_key) < 32:
         raise RuntimeError("Set APP_ENV=production and a random ADMIN_API_KEY of at least 32 characters.")
-    expected = b"Basic " + b64encode(("operator:" + settings.admin_api_key).encode())
+    expected = login_verifier(settings.admin_api_key)
     app = create_app(credential_management=False)
 
     # All workspace routes share one operator identity after the outer login.
@@ -40,7 +57,7 @@ def create_hosted_app():
         if request.url.path == "/health" and request.method in {"GET", "HEAD"}:
             return await call_next(request)
         credentials = request.headers.get("authorization", "").encode("latin-1")
-        if not secrets.compare_digest(credentials, expected):
+        if not secrets.compare_digest(hashlib.sha256(credentials).digest(), expected):
             return JSONResponse(
                 {"detail": "Workspace sign-in required."}, status_code=401,
                 headers={"WWW-Authenticate": 'Basic realm="PatramGuard workspace"', "Cache-Control": "no-store"},

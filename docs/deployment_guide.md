@@ -4,7 +4,7 @@ See the [current deployment assessment](../reports/PRODUCTION_READINESS_REPORT.m
 
 ## Deploy the web workspace
 
-Open [the Render blueprint for this repository](https://render.com/deploy?repo=https://github.com/HARIScyber/PatramGuard-AI) and select the free plan. Render builds the React frontend, installs Tesseract, and runs one FastAPI worker. Once the health check passes, open the HTTPS service URL. Sign in as `operator` with the generated `ADMIN_API_KEY` from the service's Environment settings. This password grants access to all documents, reviews, and benchmarks in this workspace. Rotate it from the hosting dashboard.
+Open [the Render blueprint for this repository](https://render.com/deploy?repo=https://github.com/HARIScyber/PatramGuard-AI) and select the free plan. Render builds the React frontend, installs Tesseract, and runs one FastAPI worker. Once the health check passes, open the HTTPS service URL. The username is `operator`. The patramguard-ai.onrender.com blueprint configures a verifier for its separately issued random password. Other deployments initially use their own generated `ADMIN_API_KEY`. To rotate the workspace login, set `WORKSPACE_PASSWORD` to a fresh secret of at least 32 characters in Render and redeploy. Keep the override set after rotation since removing it restores the configured login. This account can access all workspace documents, reviews, and benchmarks.
 
 The free configuration is for temporary documents. Render's free disk is ephemeral and idle services sleep. For records that must survive restarts, provision durable storage at `/data` with write access for UID 10001 and verify a backup and restore before accepting those records. See [Render's free service limits](https://render.com/docs/free).
 
