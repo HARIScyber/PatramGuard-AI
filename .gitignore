@@ -6,6 +6,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+results/.matplotlib/
 .coverage
 htmlcov/
 *.egg-info/
@@ -13,10 +14,9 @@ dist/
 build/
 
 # Environment & Secrets
-.env
-.env.*
+*.env
+*.env.*
 !.env.example
-.env.local
 *.pem
 *.key
 *.p12

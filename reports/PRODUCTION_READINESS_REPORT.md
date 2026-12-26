@@ -1,4 +1,19 @@
-# Deployment review | 25 December 2026
+# Deployment review | 26 December 2026
+
+## Release decision: blocked
+
+The hosted build replaces HTTP Basic authentication with a password form for one trusted operator. It requires two independent runtime secrets; the admin API key is not a browser password. Follow the [existing-service migration](../docs/deployment_guide.md#deploy-the-web-workspace) before updating Render. Sessions live in one process, so multiple replicas are unsupported. A successful local build is not evidence of a successful cloud rollout.
+
+| Release gate | Local evidence / remaining action |
+|---|---|
+| Access control | Hosted login, expiry, revocation, origin checks, credential separation and attempt limits tested with FastAPI TestClient. Verify real cookies over the Render HTTPS URL after deployment. |
+| Frontend | Vite upgraded; npm audit reported zero vulnerabilities. Type-check, both workflow tests and the production build ran locally. The main JS bundle still exceeds the 500 kB warning threshold. |
+| Repository security | Ruff, Bandit at medium severity or higher, configuration validation and the working-tree secret scanner passed. The scanner does not audit Git history, cloud settings or already disclosed credentials. Rotate those separately. |
+| Python dependencies | The requirements audit flags Pillow 13.0.0 ([CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)); no fixed version was returned. Keep the audit blocking. Rebuild in an isolated environment: the local environment inherits incompatible NumPy, protobuf and PyTorch-related dependencies. |
+| Delivery | The Actions workflow builds the hosted Docker image, signs in, tests invoice OCR and signs out. The Blueprint targets main after successful checks. The Docker daemon was unavailable locally. Require successful GitHub checks, the matching Render commit and a live smoke test before accepting traffic. |
+| Data and model | Use only synthetic data until durable storage and restore are verified. This change does not validate GPU Patram inference or multi-user authorization. |
+
+## Deployment targets
 
 | Environment | Assessment | Evidence |
 |---|---|---|

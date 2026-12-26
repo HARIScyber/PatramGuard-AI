@@ -67,6 +67,9 @@ function Runtime({system}: {system: SystemStatus | null}) {
     {!!model.hardware.blocker_reasons.length && <details><summary>Local model requirements</summary>
       <ul>{model.hardware.blocker_reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
     </details>}
+    {system.workspace_login && <form method="post" action="/workspace/logout">
+      <button type="submit" className="btn">Sign out</button>
+    </form>}
   </>;
 }
 

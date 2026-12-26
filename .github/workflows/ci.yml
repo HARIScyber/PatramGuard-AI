@@ -1,12 +1,17 @@
 name: CI
 
 "on":
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main, "phase5/**"]
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   hosted-workspace:
@@ -20,18 +25,14 @@ jobs:
           set -euo pipefail
           docker build -f deploy/Dockerfile -t patramguard-release .
           export ADMIN_API_KEY="$(openssl rand -hex 32)"
+          export WORKSPACE_PASSWORD="$(openssl rand -hex 32)"
           echo "::add-mask::$ADMIN_API_KEY"
-          docker run --detach --name workspace -p 127.0.0.1:8000:8000 -e ADMIN_API_KEY patramguard-release
-          trap 'docker logs workspace; docker rm -f workspace' EXIT
+          echo "::add-mask::$WORKSPACE_PASSWORD"
+          docker run --detach --name workspace -p 127.0.0.1:8000:8000 -e ADMIN_API_KEY -e WORKSPACE_PASSWORD patramguard-release
+          trap 'docker rm -f workspace' EXIT
           base=http://127.0.0.1:8000
           curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 "$base/health"
-          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/v1/documents")" = 401
-          request=(curl -fsS -u "operator:$ADMIN_API_KEY" -H "X-Workspace-Request: 1")
-          "${request[@]}" "$base/" | grep -q 'id="root"'
-          "${request[@]}" "$base/samples/invoice.pdf" -o /tmp/sample.pdf
-          doc=$("${request[@]}" -F 'file=@/tmp/sample.pdf' "$base/api/v1/documents/upload?auto_process=false&task=invoice_extraction" | jq -er .document_id)
-          "${request[@]}" -H 'Content-Type: application/json' -d '{"task":"invoice_extraction"}' "$base/api/v1/documents/$doc/extract" -o /dev/null
-          "${request[@]}" "$base/api/v1/documents/$doc/evidence" | jq -e 'any(.evidence_items[]; .ocr_executed == true)'
+          docker exec -i workspace python - < scripts/check_workspace.py
 
   backend:
     runs-on: ubuntu-22.04
@@ -53,14 +54,14 @@ jobs:
           python -m ruff check backend evaluation scripts colab/scripts tests
       - name: Compile Python
         run: python -m compileall -q backend evaluation scripts colab/scripts
+      - name: Secret scan
+        run: python -m scripts.secret_scan
       - name: Run tests
         run: python -m pytest -q
       - name: Bandit
         run: python -m bandit -r backend evaluation scripts colab/scripts -ll
       - name: Dependency audit
         run: python -m pip_audit
-      - name: Secret scan
-        run: python -m scripts.secret_scan
 
   frontend:
     runs-on: ubuntu-22.04
@@ -72,11 +73,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Dependency audit
+        run: npm audit
       - name: Type-check
         run: npx tsc --noEmit
       - name: Test workflow views

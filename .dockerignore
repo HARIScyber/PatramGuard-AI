@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!backend/
+!backend/**/*.py
+!evaluation/
+!evaluation/**/*.py
+!security_rules/
+!security_rules/**
+!scripts/
+!scripts/**/*.py
+**/*.env
+**/*.env.*
+**/*.pem
+**/*.key
+**/secrets

@@ -21,4 +21,11 @@
 **/node_modules
 **/__pycache__
 **/.env*
+**/*.env
+**/*.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/secrets
 **/dist

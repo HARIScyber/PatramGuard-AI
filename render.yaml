@@ -2,13 +2,15 @@ services:
   - type: web
     name: patramguard-ai
     runtime: docker
+    branch: main
+    autoDeployTrigger: checksPass
     plan: free
     dockerfilePath: ./deploy/Dockerfile
     healthCheckPath: /health
     envVars:
       - key: ADMIN_API_KEY
         generateValue: true
-      - key: WORKSPACE_LOGIN_HOST
-        value: patramguard-ai.onrender.com
-      - key: WORKSPACE_LOGIN_SHA256
-        value: ad2ce9d475f8b3562649d9c6cf059e120ffd37f37cd617c411b7a01bfc62f61b
+      - key: WORKSPACE_PASSWORD
+        generateValue: true
+      - key: WORKSPACE_SESSION_SECONDS
+        value: "3600"

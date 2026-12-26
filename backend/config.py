@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -26,18 +27,20 @@ class Settings(BaseSettings):
     api_port: int = 8000
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    database_url: str = f"sqlite:///{(PROJECT_ROOT / 'patramguard.db').as_posix()}"
+    database_url: str = Field(default=f"sqlite:///{(PROJECT_ROOT / 'patramguard.db').as_posix()}", repr=False, exclude=True)
     storage_root: str = str(PROJECT_ROOT / "storage")
     benchmark_results_dir: str = str(PROJECT_ROOT / "results")
     max_upload_size_mb: int = 25
     allowed_extensions: str = ".pdf,.jpg,.jpeg,.png"
     document_retention_hours: int = 168
 
-    api_key: str = ""
-    reviewer_api_key: str = ""
-    admin_api_key: str = ""
-    auth_bootstrap_admin_key: str = ""
-    redis_url: str = ""
+    api_key: str = Field(default="", repr=False, exclude=True)
+    reviewer_api_key: str = Field(default="", repr=False, exclude=True)
+    admin_api_key: str = Field(default="", repr=False, exclude=True)
+    auth_bootstrap_admin_key: str = Field(default="", repr=False, exclude=True)
+    workspace_password: str = Field(default="", repr=False, exclude=True)
+    workspace_session_seconds: int = Field(default=3600, ge=300, le=28800)
+    redis_url: str = Field(default="", repr=False, exclude=True)
     redis_timeout_seconds: float = 1.0
     require_distributed_controls: bool = False
     api_user_id: str = "api-user"
@@ -72,11 +75,11 @@ class Settings(BaseSettings):
     patram_model_id: str = "bharatgenai/Patram1.5-7B"
     patram_model_revision: str = "main"
     patram_endpoint_url: str = ""
-    patram_api_key: str = ""
+    patram_api_key: str = Field(default="", repr=False, exclude=True)
     patram_timeout_seconds: int = 60
     patram_max_new_tokens: int = 1024
     patram_trust_remote_code: bool = True
-    hf_token: str = ""
+    hf_token: str = Field(default="", repr=False, exclude=True)
 
     # Decision & Risk Thresholds (configurable; calibrated on dev split)
     accept_risk_threshold: float = 0.28

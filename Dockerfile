@@ -3,6 +3,7 @@
 FROM python:3.11-slim
 
 WORKDIR /app
+ENV APP_ENV=production CORS_ORIGINS=""
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 libglib2.0-0 libgomp1 \

@@ -172,6 +172,7 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
 
         ocr_info = detect_ocr_engine(settings.ocr_engine)
         return {
+            "workspace_login": not credential_management,
             "service": settings.app_name,
             "version": "0.2.0",
             "model": client.get_status(),

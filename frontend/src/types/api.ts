@@ -2,6 +2,7 @@ export type DecisionStatus = "ACCEPT" | "SEND_FOR_REVIEW" | "ABSTAIN" | "QUARANT
 export type SecurityStatus = "CLEAN" | "WARNING" | "BLOCKED" | "QUARANTINED";
 
 export interface SystemStatus {
+  workspace_login?: boolean;
   ocr?: { available: boolean; engine: string; version: string };
   service: string;
   version: string;

@@ -11,11 +11,16 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (init?.method && init.method !== "GET") headers.set("X-Workspace-Request", "1");
   const res = await fetch(url, { ...init, headers });
+  if (res.status === 401 && res.headers.get("X-Workspace-Login") === "required") {
+    window.location.replace("/");
+    throw new Error("Workspace session expired. Sign in again.");
+  }
   if (!res.ok) {
     let detail = `HTTP ${res.status}`;
     try {
       const data = await res.json();
-      detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+      detail = data.message || data.detail?.message ||
+        (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) || detail;
     } catch {
       /* ignore */
     }
