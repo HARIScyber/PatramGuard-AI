@@ -1,5 +1,6 @@
 **
 !requirements.txt
+!requirements-release.txt
 !backend/
 !backend/**/*.py
 !evaluation/

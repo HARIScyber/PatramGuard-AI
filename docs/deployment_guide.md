@@ -14,7 +14,9 @@ For local development, keep secrets only in an ignored project-root `.env` copie
 
 The free configuration is for temporary documents. Render's free disk is ephemeral and idle services sleep. For records that must survive restarts, provision durable storage at `/data` with write access for UID 10001 and verify a backup and restore before accepting those records. See [Render's free service limits](https://render.com/docs/free).
 
-The December 25 release audit flags Pillow through 13.0.0 for an ImageMath issue. Recheck the [Pillow advisory](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9) and rerun the dependency audit when a fixed release becomes available.
+CI and both Docker builds use `requirements-release.txt`, which pins the [upstream Pillow fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08) by commit and SHA-256. This is a temporary development snapshot, not a stable release. For a manual Linux release build use Python 3.11, build-essential, libjpeg-dev, zlib1g-dev and libfreetype6-dev in a clean environment. Do not deploy from the development or Colab requirements alone.
+
+CI verifies the installed archive digest and codecs. Keep both `python -m pip_audit` and `python -m pip_audit -s osv --strict`: PyPI may skip unpublished versions, and a clean OSV response alone cannot establish that a patch is present. Once a [fixed release](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) is available, raise the minimum Pillow version, replace the source pin and provenance check with a fixed-release requirement, and rerun both audits and the container smoke test.
 
 Verify the deployment by opening `/health` without credentials, checking that `/api/v1/documents` prompts for credentials, then signing in and processing the bundled sample invoice. Inspect the evidence and open the review queue. The CPU configuration runs heuristic extraction with Tesseract verification. A real Patram backend requires the model configuration below.
 

@@ -1,10 +1,26 @@
 """Check repository configuration and application imports without a live server."""
 import json
+from importlib.metadata import distribution
 from pathlib import Path
 
 import yaml
 
 from backend.main import app
+
+
+def validate_release_pillow():
+    from PIL import features
+
+    package = distribution("Pillow")
+    source = json.loads(package.read_text("direct_url.json") or "{}")
+    digest = source.get("archive_info", {}).get("hashes", {}).get("sha256")
+    release = Path(__file__).resolve().parents[1] / "requirements-release.txt"
+    expected = f"Pillow @ {source.get('url')}#sha256={digest}"
+    if not digest or expected not in release.read_text(encoding="utf-8").splitlines():
+        raise RuntimeError("Installed Pillow does not match the pinned release archive")
+    if not all(features.check_codec(codec) for codec in ("jpg", "zlib")):
+        raise RuntimeError("Pillow release build requires JPEG and PNG support")
+    print(f"Verified Pillow {package.version} source, JPEG and PNG support.")
 
 
 def main():
