@@ -6,7 +6,7 @@ services:
     autoDeployTrigger: checksPass
     plan: free
     dockerfilePath: ./deploy/Dockerfile
-    healthCheckPath: /health
+    healthCheckPath: /ready
     envVars:
       - key: ADMIN_API_KEY
         generateValue: true

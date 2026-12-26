@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     auth_required_in_production: bool = True
     quarantine_on_high_risk: bool = True
     enable_clamav: bool = True
+    require_clamav: bool = False
     clamav_command: str = "clamscan"
     enable_yara: bool = True
     yara_rules_dir: str = str(PROJECT_ROOT / "security_rules")
@@ -125,6 +126,8 @@ class Settings(BaseSettings):
 
     def validate_runtime_security(self) -> None:
         """Fail startup rather than silently running an unsecured production API."""
+        if self.require_clamav and not self.enable_clamav:
+            raise RuntimeError("REQUIRE_CLAMAV requires ENABLE_CLAMAV.")
         if self.require_distributed_controls and not self.redis_url.strip():
             raise RuntimeError("REDIS_URL is required when distributed controls are mandatory.")
         if self.app_env.lower() != "production" or not self.auth_required_in_production:

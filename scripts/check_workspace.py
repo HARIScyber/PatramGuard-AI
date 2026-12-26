@@ -7,6 +7,8 @@ import httpx
 
 def check_workspace(client):
     documents = "/api/v1/documents"
+    if client.get("/ready").raise_for_status().json()["status"] != "ready":
+        raise RuntimeError("Workspace dependencies are unavailable")
     if client.get(documents).status_code != 401:
         raise RuntimeError("Expected anonymous access to be denied")
     page = client.get("/").raise_for_status()

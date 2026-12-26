@@ -34,6 +34,9 @@ class SecurityAgent:
             status = SecurityStatus.QUARANTINED
             quarantined = True
             alerts.append(f"ClamAV detected malware: {clam.signature}")
+        elif self.settings.require_clamav and clam.status != "clean":
+            status = SecurityStatus.BLOCKED
+            alerts.append("A required malware scan did not complete. Processing blocked.")
 
         yara_status, yara_matches = scan_file_with_yara(file_path, self.settings)
         for m in yara_matches:

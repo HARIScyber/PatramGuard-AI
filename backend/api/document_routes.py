@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from backend.agents.orchestrator import PatramGuardOrchestrator
 from backend.config import Settings, get_settings
@@ -42,6 +44,7 @@ from backend.security.access_control import (
     resolve_safe_storage_path,
 )
 from backend.security.privacy import safe_delete_paths
+from backend.security.malware_scanner import scan_file_with_clamav
 from backend.security.prompt_protection import detect_prompt_injection
 from backend.security.resource_controls import document_job, enforce_processing_rate, enforce_upload_rate
 
@@ -54,6 +57,19 @@ def _authorized_document(db: Session, document_id: str, principal: Principal) ->
         raise HTTPException(status_code=404, detail="Document not found.")
     authorize_document_access(doc, principal)
     return doc
+
+
+def enforce_malware_scan(content: bytes, settings: Settings) -> None:
+    with tempfile.TemporaryDirectory(dir=settings.storage_path / "quarantine") as staging:
+        candidate = Path(staging) / "upload"
+        candidate.write_bytes(content)
+        result = scan_file_with_clamav(candidate, settings)
+    if result.status == "infected":
+        raise HTTPException(status_code=400, detail={"error_code": "MALWARE_DETECTED", "message": "Upload rejected."})
+    if result.status != "clean":
+        raise HTTPException(status_code=503, detail={
+            "error_code": "MALWARE_SCAN_UNAVAILABLE", "message": "Required malware scan unavailable. Try again later.",
+        })
 
 
 @router.post("/documents/upload", dependencies=[Depends(get_current_principal)])
@@ -74,6 +90,8 @@ async def upload_document(
             detail={"error_code": "DOCUMENT_TOO_LARGE", "message": str(exc)},
         ) from exc
     filename = sanitize_filename(file.filename or "upload.bin")
+    if settings.require_clamav:
+        await run_in_threadpool(enforce_malware_scan, raw_bytes, settings)
     validation = validate_upload(filename, raw_bytes, settings, file.content_type)
     validation.sha256 = upload_sha256
 

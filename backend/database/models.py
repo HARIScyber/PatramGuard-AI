@@ -15,8 +15,10 @@ from sqlalchemy import (
     Text,
     create_engine,
     event,
+    inspect,
     text,
 )
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 from backend.config import get_settings
@@ -217,13 +219,21 @@ _ENGINE = None
 _SESSION_LOCAL = None
 
 
+def database_url(value: str):
+    url = make_url(value)
+    if url.drivername in {"postgres", "postgresql"}:
+        return url.set(drivername="postgresql+psycopg")
+    return url
+
+
 def get_engine():
     global _ENGINE
     if _ENGINE is None:
         settings = get_settings()
-        is_sqlite = settings.database_url.startswith("sqlite")
+        url = database_url(settings.database_url)
+        is_sqlite = url.get_backend_name() == "sqlite"
         connect_args = {"check_same_thread": False, "timeout": 15} if is_sqlite else {}
-        _ENGINE = create_engine(settings.database_url, connect_args=connect_args, future=True)
+        _ENGINE = create_engine(url, connect_args=connect_args, pool_pre_ping=not is_sqlite, hide_parameters=True)
         if is_sqlite:
             @event.listens_for(_ENGINE, "connect")
             def _set_sqlite_pragmas(dbapi_conn, _conn_record):
@@ -245,18 +255,18 @@ def get_session_factory():
 def init_db() -> None:
     engine = get_engine()
     Base.metadata.create_all(bind=engine)
-    # Safe additive migration for existing SQLite databases created in Phase 1
     with engine.begin() as conn:
+        inspector = inspect(conn)
         for table in ("documents", "extracted_fields"):
-            cols = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()}
+            cols = {column["name"] for column in inspector.get_columns(table)}
             if "execution_mode" not in cols:
                 conn.execute(
                     text(f"ALTER TABLE {table} ADD COLUMN execution_mode VARCHAR(64) DEFAULT 'heuristic_test_only'")
                 )
-        document_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(documents)")).fetchall()}
+        document_cols = {column["name"] for column in inspector.get_columns("documents")}
         if "owner_id" not in document_cols:
             conn.execute(text("ALTER TABLE documents ADD COLUMN owner_id VARCHAR(128)"))
-        review_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(review_items)")).fetchall()}
+        review_cols = {column["name"] for column in inspector.get_columns("review_items")}
         if "assigned_reviewer_id" not in review_cols:
             conn.execute(text("ALTER TABLE review_items ADD COLUMN assigned_reviewer_id VARCHAR(128)"))
 

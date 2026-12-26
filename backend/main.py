@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import os
+import re
 import shutil
+import tempfile
 from contextlib import asynccontextmanager
 from datetime import datetime
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.api import (
@@ -20,7 +24,8 @@ from backend.api import (
     verification_routes,
 )
 from backend.config import get_settings
-from backend.database.models import init_db
+from backend.database.models import DocumentRecord, get_engine, init_db
+from backend.verification.ocr_reader import detect_ocr_engine
 from backend.model.patram_client import ModelAdapterError, PatramClient
 from backend.processing.errors import DocumentProcessingError
 from backend.security.resource_controls import ProcessingTimeoutError
@@ -123,6 +128,29 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
+    @app.get("/ready", tags=["system"])
+    def ready():
+        revision = os.getenv("RENDER_GIT_COMMIT", "")
+        payload = {"status": "unavailable"}
+        if re.fullmatch(r"[a-fA-F0-9]{40}", revision):
+            payload["revision"] = revision.lower()
+        try:
+            with get_engine().connect() as connection:
+                connection.execute(select(DocumentRecord.document_id).limit(0))
+            with tempfile.TemporaryFile(dir=settings.storage_path / "uploads") as probe:
+                probe.write(b"ready")
+                probe.flush()
+            ocr = detect_ocr_engine(settings.ocr_engine, settings.ocr_tesseract_command)
+            scanner_ready = not settings.require_clamav or (
+                settings.enable_clamav and shutil.which(settings.clamav_command)
+            )
+            if ocr.available and scanner_ready:
+                payload["status"] = "ready"
+        except (OSError, SQLAlchemyError):
+            pass
+        return JSONResponse(payload, status_code=200 if payload["status"] == "ready" else 503,
+                            headers={"Cache-Control": "no-store"})
+
     @app.get("/api/v1/system/readiness", tags=["system"])
     def system_readiness():
         client = PatramClient(settings)
@@ -168,9 +196,7 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
         except ImportError:
             pass
 
-        from backend.verification.ocr_reader import detect_ocr_engine
-
-        ocr_info = detect_ocr_engine(settings.ocr_engine)
+        ocr_info = detect_ocr_engine(settings.ocr_engine, settings.ocr_tesseract_command)
         return {
             "workspace_login": not credential_management,
             "service": settings.app_name,

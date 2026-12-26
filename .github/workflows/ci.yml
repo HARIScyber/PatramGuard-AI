@@ -33,6 +33,33 @@ jobs:
           base=http://127.0.0.1:8000
           curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 "$base/health"
           docker exec -i workspace python - < scripts/check_workspace.py
+      - name: Exercise PostgreSQL persistence and restore a synthetic backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADMIN_API_KEY="$(openssl rand -hex 32)"
+          export WORKSPACE_PASSWORD="$(openssl rand -hex 32)"
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$ADMIN_API_KEY"
+          echo "::add-mask::$WORKSPACE_PASSWORD"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export DATABASE_URL="postgresql://postgres:$POSTGRES_PASSWORD@pg:5432/postgres"
+          docker network create workspace-test
+          trap 'docker rm -fv pg-workspace pg; docker network rm workspace-test' EXIT
+          docker run --detach --name pg --network workspace-test -e POSTGRES_PASSWORD postgres:16-bookworm
+          for attempt in {1..30}; do
+            if docker exec pg pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 2
+          done
+          docker exec pg pg_isready -h 127.0.0.1 -U postgres
+          docker run --detach --name pg-workspace --network workspace-test -p 127.0.0.1:8000:8000 \
+            -e ADMIN_API_KEY -e WORKSPACE_PASSWORD -e DATABASE_URL patramguard-release
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/ready
+          docker exec -i pg-workspace python - < scripts/check_workspace.py
+          docker exec pg createdb -U postgres restored
+          docker exec pg pg_dump -U postgres -Fc postgres | docker exec -i pg pg_restore -U postgres -d restored --exit-on-error
+          test "$(docker exec pg psql -U postgres -d restored -Atc 'SELECT count(*) FROM documents')" = 1
+          test "$(docker exec pg psql -U postgres -d restored -Atc 'SELECT count(*) FROM extracted_fields')" -gt 0
 
   backend:
     runs-on: ubuntu-22.04

@@ -108,8 +108,8 @@ def create_hosted_app():
         return response
 
     async def handle(request: Request, call_next):
-        path = request.url.path
-        if path == "/health" and request.method in {"GET", "HEAD"}:
+        path = request.scope["path"]
+        if path in {"/health", "/ready"} and request.method in {"GET", "HEAD"}:
             return await call_next(request)
         origin = request.headers.get("origin")
         same_origin = origin == "https://" + request.headers.get("host", "")

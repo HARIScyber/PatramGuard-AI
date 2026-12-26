@@ -33,6 +33,7 @@ def main():
     service = yaml.safe_load((root / "render.yaml").read_text(encoding="utf-8"))["services"][0]
     assert service["branch"] == "main" and service["branch"] in workflow["on"]["push"]["branches"]
     assert service["autoDeployTrigger"] == "checksPass"
+    assert service["healthCheckPath"] == "/ready"
     assert (root / service["dockerfilePath"]).is_file()
     variables = {entry["key"]: entry for entry in service["envVars"]}
     for key in ("ADMIN_API_KEY", "WORKSPACE_PASSWORD"):

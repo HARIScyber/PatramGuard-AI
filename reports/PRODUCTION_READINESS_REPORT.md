@@ -13,6 +13,12 @@ The hosted build replaces HTTP Basic authentication with a password form for one
 | Delivery | The Actions workflow builds the hosted Docker image, signs in, tests invoice OCR and signs out. The Blueprint targets main after successful checks. The Docker daemon was unavailable locally. Require successful GitHub checks, the matching Render commit and a live smoke test before accepting traffic. |
 | Data and model | Use only synthetic data until durable storage and restore are verified. This change does not validate GPU Patram inference or multi-user authorization. |
 
+## Release hardening follow-up
+
+The public Render URL returned a Basic authentication challenge during pre-release verification, despite a successful prior GitHub build. Treat the hosted release as unverified until the [rollout checks](../docs/deployment_guide.md#verify-a-rollout) pass against the intended commit and a real HTTPS sign-in is confirmed. No operator credentials are needed for the public check.
+
+The application now supports PostgreSQL URLs, database-independent schema inspection, optional mandatory malware scans and dependency readiness. The CI container job exercises SQLite and PostgreSQL, including a synthetic database restore. None of these changes provision persistent storage, configure antivirus signatures, migrate customer records, enable multi-user identity or validate GPU inference.
+
 ## Deployment targets
 
 | Environment | Assessment | Evidence |
