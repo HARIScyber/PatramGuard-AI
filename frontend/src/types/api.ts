@@ -1,6 +1,13 @@
 export type DecisionStatus = "ACCEPT" | "SEND_FOR_REVIEW" | "ABSTAIN" | "QUARANTINED";
 export type SecurityStatus = "CLEAN" | "WARNING" | "BLOCKED" | "QUARANTINED";
 
+export interface PatramVerification {
+  state: "blocked" | "checking" | "unverified" | "active" | "failed" | "expired";
+  message: string;
+  checked_at?: string;
+  valid_for_seconds?: number;
+}
+
 export interface SystemStatus {
   workspace_login?: boolean;
   ocr?: { available: boolean; engine: string; version: string };
@@ -14,6 +21,7 @@ export interface SystemStatus {
     active_mode: string;
     is_mock: boolean;
     real_patram_inference: boolean;
+    verification?: PatramVerification;
     hardware: {
       cuda_available: boolean;
       gpu_name: string | null;

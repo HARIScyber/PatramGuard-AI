@@ -9,7 +9,7 @@ import tempfile
 from contextlib import asynccontextmanager
 from datetime import datetime
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
@@ -26,9 +26,11 @@ from backend.api import (
 from backend.config import get_settings
 from backend.database.models import DocumentRecord, get_engine, init_db
 from backend.verification.ocr_reader import detect_ocr_engine
-from backend.model.patram_client import ModelAdapterError, PatramClient
+from backend.model.patram_client import ModelAdapterError
+from backend.model.runtime import PatramRuntime
 from backend.processing.errors import DocumentProcessingError
-from backend.security.resource_controls import ProcessingTimeoutError
+from backend.security.access_control import Principal, get_admin_principal
+from backend.security.resource_controls import ProcessingTimeoutError, document_job, enforce_rate_limit
 from backend.utils.logging_utils import configure_safe_logging
 
 
@@ -50,6 +52,9 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
         description="Agentic, Secure and Self-Verifying Document Intelligence System powered by BharatGen Patram 1.5 - 7B (with strict execution-mode separation).",
         lifespan=app_lifespan,
     )
+
+    runtime = PatramRuntime(settings)
+    app.state.patram = runtime
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
@@ -153,30 +158,25 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
 
     @app.get("/api/v1/system/readiness", tags=["system"])
     def system_readiness():
-        client = PatramClient(settings)
-        endpoint_check = None
-        if client.adapter.execution_mode.value == "real_patram_vllm":
-            from backend.model.patram_client import VLLMEndpointAdapter
-
-            if isinstance(client.adapter, VLLMEndpointAdapter):
-                endpoint_check = client.adapter.check_endpoint_readiness()
         return {
             "service": settings.app_name,
-            "execution_mode": client.adapter.execution_mode.value,
-            "real_patram_inference": False,  # This route only checks readiness.
-            "verdict": (
-                "READY"
-                if (endpoint_check and endpoint_check.get("ready")) or client.readiness.can_run_local_bf16
-                else ("BLOCKED" if not client.readiness.real_patram_inference else "ENDPOINT_NOT_READY")
-            ),
-            "endpoint_readiness": endpoint_check,
-            "blocker_reasons": client.readiness.blocker_reasons,
+            **runtime.readiness(),
             "timestamp": datetime.utcnow().isoformat() + "Z",
         }
 
+    @app.post("/api/v1/system/patram/verify", tags=["system"])
+    def verify_patram(principal: Principal = Depends(get_admin_principal)):
+        enforce_rate_limit("patram:verify", 3, 60, "Please wait before verifying again.", settings)
+        with document_job(settings, principal.subject):
+            return runtime.verify()
+
     @app.get("/api/v1/system/status", tags=["system"])
     def system_status():
-        client = PatramClient(settings)
+        client = runtime.client
+        verification = runtime.status()
+        model = client.get_status()
+        model["verification"] = verification
+        model["model_state"] = verification["state"].upper()
         yara_py = False
         try:
             import yara  # type: ignore  # noqa: F401
@@ -201,7 +201,7 @@ def create_app(*, app_lifespan=lifespan, credential_management: bool = True) -> 
             "workspace_login": not credential_management,
             "service": settings.app_name,
             "version": "0.2.0",
-            "model": client.get_status(),
+            "model": model,
             "ocr": {
                 "configured_engine": settings.ocr_engine,
                 "available": ocr_info.available,

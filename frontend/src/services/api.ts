@@ -4,6 +4,7 @@ import type {
   EvaluationReport,
   ExtractedField,
   ReviewItem,
+  PatramVerification,
   SystemStatus,
 } from "../types/api";
 
@@ -32,6 +33,7 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => req<{ status: string }>("/health"),
   systemStatus: () => req<SystemStatus>("/api/v1/system/status"),
+  verifyPatram: () => req<PatramVerification>("/api/v1/system/patram/verify", { method: "POST" }),
   dashboardSummary: () => req<DashboardSummary>("/api/v1/dashboard/summary"),
   listDocuments: () => req<{ documents: DocumentSummary[] }>("/api/v1/documents"),
   uploadDocument: async (file: File, task: string, autoProcess = false) => {

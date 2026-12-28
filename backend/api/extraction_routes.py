@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from backend.agents.orchestrator import PatramGuardOrchestrator
 from backend.config import Settings, get_settings
+from backend.model.runtime import get_patram_client
 from backend.database.models import DocumentRecord, ExtractedFieldRecord, get_db
 from backend.database.repository import save_pipeline_result, serialize_document, serialize_field
 from backend.processing.ingestion import validate_upload
@@ -26,6 +27,7 @@ def extract_document(
     request: Optional[ExtractRequest] = None,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    patram_client=Depends(get_patram_client),
     principal: Principal = Depends(get_current_principal),
 ):
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
@@ -42,7 +44,7 @@ def extract_document(
     validation = validate_upload(doc.filename, raw, settings)
     enforce_processing_rate(principal.credential_id or principal.subject, settings)
     with document_job(settings, principal.subject):
-        orchestrator = PatramGuardOrchestrator(settings=settings)
+        orchestrator = PatramGuardOrchestrator(settings=settings, patram_client=patram_client)
         out = orchestrator.run_pipeline(
             document_id=doc.document_id,
             file_path=file_path,

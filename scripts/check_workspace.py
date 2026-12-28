@@ -22,6 +22,11 @@ def check_workspace(client):
         raise RuntimeError("Missing React frontend")
     sample = client.get("/samples/invoice.pdf").raise_for_status()
     client.headers["X-Workspace-Request"] = "1"
+    status = client.get("/api/v1/system/status").raise_for_status().json()["model"]
+    if status["is_mock"]:
+        check = client.post("/api/v1/system/patram/verify").raise_for_status().json()
+        if check["state"] != "blocked" or status["verification"]["state"] != "blocked":
+            raise RuntimeError("A test reader must not activate Patram inference")
     task = {"task": "invoice_extraction"}
     upload = client.post(
         documents + "/upload", params={**task, "auto_process": "false"},

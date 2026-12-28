@@ -12,6 +12,7 @@ import { ReviewPage } from "./pages/ReviewPage";
 import { SecurityPage } from "./pages/SecurityPage";
 import { UploadPage } from "./pages/UploadPage";
 import { api } from "./services/api";
+import { PatramStatus, patramStatus } from "./components/PatramStatus";
 import type { DashboardSummary, DocumentSummary, SystemStatus } from "./types/api";
 
 const navigation = [
@@ -48,13 +49,11 @@ function DocumentSearch({onOpen}: {onOpen: (id: string) => void}) {
   </>;
 }
 
-function Runtime({system}: {system: SystemStatus | null}) {
+function Runtime({system, refresh}: {system: SystemStatus | null; refresh: () => Promise<void>}) {
   if (!system) return <p>System details are unavailable.</p>;
   const {model, security_tools: tools, ocr} = system;
   return <>
-    <div className={model.is_mock ? "alert-box alert-warn" : "alert-box alert-ok"}>
-      {model.is_mock ? "Test mode uses rule-based extraction. Patram inference is off." : "Patram adapter configured. Check each document for execution results."}
-    </div>
+    <PatramStatus model={model} refresh={refresh}/>
     <dl className="details-list">
       <div><dt>Backend</dt><dd>{system.service} v{system.version}</dd></div>
       <div><dt>OCR engine</dt><dd>{ocr?.available ? ocr.engine + " " + ocr.version : "Unavailable"}</dd></div>
@@ -64,7 +63,7 @@ function Runtime({system}: {system: SystemStatus | null}) {
       <div><dt>File checks</dt><dd>{tools.yara_python ? "YARA" : "Pattern matching"} · ClamAV {tools.clamav_cli ? "available" : "unavailable"}</dd></div>
       <div><dt>Personal data</dt><dd>{tools.presidio_analyzer ? "Presidio" : "Pattern matching"}</dd></div>
     </dl>
-    {!!model.hardware.blocker_reasons.length && <details><summary>Local model requirements</summary>
+    {model.execution_mode !== "real_patram_vllm" && !!model.hardware.blocker_reasons.length && <details><summary>Local model requirements</summary>
       <ul>{model.hardware.blocker_reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
     </details>}
     {system.workspace_login && <form method="post" action="/workspace/logout">
@@ -98,6 +97,13 @@ export default function App() {
       setSystem(null);
     }
   }
+  useEffect(() => {
+    const check = system?.model.verification;
+    if (!check || (check.state !== "active" && check.state !== "checking")) return;
+    const delay = check.state === "checking" ? 4000 : Math.max(1, check.valid_for_seconds ?? 1) * 1000;
+    const timer = window.setTimeout(refresh, delay);
+    return () => window.clearTimeout(timer);
+  }, [system]);
   useEffect(() => {
     refresh();
     function route() {
@@ -145,7 +151,7 @@ export default function App() {
   }
   const pending = summary?.pending_reviews ?? 0;
   const quarantined = summary?.quarantined_documents ?? 0;
-  const mode = apiError ? "Offline" : !system ? "Checking model status" : system.model.is_mock ? "Test mode" : "Patram adapter";
+  const mode = apiError ? "Offline" : !system ? "Checking model status" : system.model.is_mock ? "Test mode" : "Patram · " + patramStatus(system.model).label;
   return (
     <div className={`app-shell${collapsed ? " compact" : ""}${drawer ? " drawer-open" : ""}`}>
       {drawer && <button className="backdrop" aria-label="Close menu" onClick={() => setDrawer(false)}/>}
@@ -208,7 +214,7 @@ export default function App() {
         {panel && <div className="dialog-body">
           <div className="panel-heading"><h2 id="panel-title">{panels[panel]}</h2><button aria-label="Close" className="icon-btn" onClick={() => setPanel(null)}><X size={20}/></button></div>
           {panel === "search" && <DocumentSearch onOpen={id => navigate("results",id)}/>}
-          {panel === "system" && <Runtime system={system}/>}
+          {panel === "system" && <Runtime system={system} refresh={refresh}/>}
           {panel === "alerts" && <>
             {pending + quarantined === 0 && <p className="muted">{summary ? "No pending reviews or quarantined documents." : "Waiting for workspace data."}</p>}
             {pending > 0 && <button className="file-link" onClick={() => navigate("review")}><ClipboardCheck size={18}/><span>Pending reviews · {pending}</span><ArrowRight size={16}/></button>}

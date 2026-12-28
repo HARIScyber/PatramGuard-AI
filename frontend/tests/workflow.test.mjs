@@ -34,6 +34,26 @@ test("only a hosted session timeout redirects to sign-in", async (context) => {
   }
 });
 
+test("Patram activation requires an unexpired image check, never just an adapter", async () => {
+  const vite = await testServer();
+  try {
+    const { PatramStatus, patramStatus } = await vite.ssrLoadModule("/src/components/PatramStatus.tsx");
+    const model = { is_mock: false, execution_mode: "real_patram_vllm" };
+    assert.equal(patramStatus(model).label, "Unverified");
+    const verification = { state: "active", checked_at: new Date().toISOString(), valid_for_seconds: 299 };
+    assert.equal(patramStatus({ ...model, verification }).label, "Active");
+    assert.equal(patramStatus({ is_mock: true, verification }).label, "Inactive");
+    for (const state of ["unverified", "checking", "expired", "failed", "blocked"]) {
+      assert.notEqual(patramStatus({ ...model, verification: { state } }).label, "Active");
+    }
+    const html = renderToStaticMarkup(createElement(PatramStatus, { model: { ...model, verification } }));
+    assert.match(html, /Verify Patram/);
+    assert.match(html, /No uploaded documents/);
+  } finally {
+    await vite.close();
+  }
+});
+
 test("workflow views render without claiming inference before API status", async () => {
   const vite = await testServer();
   try {

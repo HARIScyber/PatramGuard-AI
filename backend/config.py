@@ -74,8 +74,8 @@ class Settings(BaseSettings):
     # Patram 1.5 - 7B model configuration
     patram_mode: str = "auto"  # auto | transformers | vllm_endpoint | mock_test_only
     patram_model_id: str = "bharatgenai/Patram1.5-7B"
-    patram_model_revision: str = "main"
-    patram_endpoint_url: str = ""
+    patram_model_revision: str = "02bef1fe7f87ee19288aacca852a7314567e3d96"
+    patram_endpoint_url: str = Field(default="", repr=False, exclude=True)
     patram_api_key: str = Field(default="", repr=False, exclude=True)
     patram_timeout_seconds: int = 60
     patram_max_new_tokens: int = 1024

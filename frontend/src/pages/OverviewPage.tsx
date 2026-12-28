@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import type { PageId } from "../App";
 import { SecurityBadge } from "../components/StatusBadge";
+import { patramStatus } from "../components/PatramStatus";
 import type { DashboardSummary, SystemStatus } from "../types/api";
 
 interface Props {
@@ -47,11 +48,12 @@ export function OverviewPage({ summary: s, system, onNavigate, onPanel, onRefres
     { label: "Abstained fields", value: s?.abstained_fields, icon: CircleDashed, color: "purple" },
   ];
   const ocr = system?.ocr;
+  const patram = system && patramStatus(system.model);
   const services = [
     {label:"Backend API", icon:Server, value:"Connected", tone:"ok"},
     {label:"OCR engine", icon:ScanText, value:ocr?.available ? ocr.engine === "rapidocr_onnxruntime" ? "RapidOCR" : ocr.engine : "Unavailable", tone:ocr?.available ? "ok" : "off"},
     {label:"Security scanner", icon:ShieldCheck, value:system?.security_tools.yara_python ? "YARA" : "Basic checks", tone:system?.security_tools.yara_python ? "ok" : "warn"},
-    {label:"Patram 1.5", icon:BrainCircuit, value:system?.model.is_mock ? "Inactive" : "Configured", tone:system?.model.is_mock ? "off" : "ok"},
+    {label:"Patram 1.5", icon:BrainCircuit, value:patram?.label, tone:patram?.tone},
   ];
   return <div className="overview">
     <section className="hero">
@@ -100,7 +102,7 @@ export function OverviewPage({ summary: s, system, onNavigate, onPanel, onRefres
             <Icon size={18}/><span>{label}</span><small className={system ? tone : "off"}>{system ? value : "Unknown"}</small>
           </div>)}
         </div>
-        <button className="text-link panel-link" onClick={() => onPanel("system")}>View system details <ArrowRight size={15}/></button>
+        <button className="text-link panel-link" onClick={() => onPanel("system")}>Patram and system details <ArrowRight size={15}/></button>
       </section>
     </div>
     <button className="card benchmark-strip" onClick={() => onNavigate("benchmark")}>

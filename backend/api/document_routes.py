@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.agents.orchestrator import PatramGuardOrchestrator
 from backend.config import Settings, get_settings
+from backend.model.runtime import get_patram_client
 from backend.database.models import (
     AuditLogRecord,
     DocumentRecord,
@@ -79,6 +80,7 @@ async def upload_document(
     task: ExtractionTask = Query(default=ExtractionTask.GENERAL),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    patram_client=Depends(get_patram_client),
     principal: Principal = Depends(get_current_principal),
 ):
     enforce_upload_rate(principal.credential_id or principal.subject, settings)
@@ -125,7 +127,7 @@ async def upload_document(
     if auto_process:
         enforce_processing_rate(principal.credential_id or principal.subject, settings)
         with document_job(settings, principal.subject):
-            orchestrator = PatramGuardOrchestrator(settings=settings)
+            orchestrator = PatramGuardOrchestrator(settings=settings, patram_client=patram_client)
             out = orchestrator.run_pipeline(
                 document_id=doc.document_id,
                 file_path=save_path,
